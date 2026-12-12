@@ -16,6 +16,7 @@ from eda_module import analysis_summary
 KEYS = ["Name", "Release date", "Price", "Positive", "Negative"]
 FIELDS = ["AppID", *KEYS, "Supported languages", "Genres", "Tags",
           "Categories", "Achievements", "Mac", "Linux"]
+SNAPSHOT_FIELDS = ("Discount", "Discount percent", "Initial price", "Last updated")
 
 
 def read_source(path):
@@ -30,13 +31,14 @@ def read_source(path):
             header[idx:idx + 1] = ["Discount", "DLC count"]
         if len(set(header)) != len(header) or not set(FIELDS + ["Discount", "DLC count"]) <= set(header):
             raise ValueError("缺少预期字段或存在重复表头")
-        indexes = [header.index(name) for name in FIELDS]
+        columns = [*FIELDS, *(name for name in SNAPSHOT_FIELDS if name in header)]
+        indexes = [header.index(name) for name in columns]
         rows = []
         for i, row in enumerate(reader, 1):
             if len(row) != len(header):
                 raise ValueError(f"CSV 第 {i} 条记录有 {len(row)} 列，表头有 {len(header)} 列")
             rows.append([row[j] for j in indexes])
-    raw = pd.DataFrame(rows, columns=FIELDS)
+    raw = pd.DataFrame(rows, columns=columns)
     audit = dict(glued_header_detected=repaired, header_repaired=repaired,
                  checked_columns=len(header), preview=raw[KEYS].head().to_dict("records"))
     return raw, audit
@@ -57,6 +59,25 @@ def language_tokens(value):
     # 只清除两端引号，保留语言名内的撇号；空列表代表未列出语言。
     return {s.strip().strip("'\u0022").strip().casefold()
             for s in value.strip().strip("[]").split(",") if s.strip().strip("'\u0022").strip()}
+
+
+def describe_snapshot_metadata(df):
+    """记录快照的辅助字段覆盖情况，辅助字段只用于诊断。"""
+    audit = {"available_source_fields": [name for name in SNAPSHOT_FIELDS if name in df]}
+    discounts = df.filter(items=["Discount", "Discount percent"]).apply(pd.to_numeric, errors="coerce")
+    audit["rows_with_reported_discount"] = int(discounts.gt(0).any(axis=1).sum())
+    if "Initial price" in df:
+        initial = pd.to_numeric(df["Initial price"], errors="coerce")
+        observed = np.isfinite(initial) & initial.ge(0)
+        audit["initial_price_rows"] = int(observed.sum())
+        audit["initial_price_differs_from_price"] = int((observed & initial.ne(df["Price"])).sum())
+    if "Last updated" in df:
+        timestamps = pd.to_datetime(df["Last updated"], format="ISO8601", utc=True, errors="coerce").dropna()
+        audit["last_updated_rows"] = len(timestamps)
+        if not timestamps.empty:
+            audit["last_updated_min_utc"] = timestamps.min().isoformat()
+            audit["last_updated_max_utc"] = timestamps.max().isoformat()
+    return audit
 
 
 def filter_sample(raw, summary):
@@ -92,6 +113,7 @@ def filter_sample(raw, summary):
     summary["source_empty_final_sample"] = {
         k: int(raw.loc[df.index, k].eq("").sum()) for k in FIELDS
     }
+    summary["snapshot_metadata"] = describe_snapshot_metadata(df)
     return df
 
 
@@ -153,7 +175,8 @@ def build_dataset(df, summary):
 
 
 def save_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                    encoding="utf-8", newline="\n")
 
 
 def digest(path):
@@ -169,7 +192,11 @@ def main():
     summary = dict(source_sha256=digest(source), source_bytes=source.stat().st_size,
                    reference_year=cfg.REFERENCE_YEAR, header=header,
                    source_empty_raw={k: int(raw[k].eq("").sum()) for k in FIELDS})
-    clean = build_dataset(filter_sample(raw, summary), summary)
+    sample = filter_sample(raw, summary)
+    print("样本清洗漏斗")
+    for step in summary["funnel"]:
+        print(f"  {step['stage']}：剔除 {step['removed']:,} 条，剩余 {step['remaining']:,} 条")
+    clean = build_dataset(sample, summary)
     dest = cfg.ROOT / cfg.CLEAN_DATA_PATH
     artifacts = cfg.ROOT / cfg.ARTIFACTS_DIR
     dest.parent.mkdir(parents=True, exist_ok=True)

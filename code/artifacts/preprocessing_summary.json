@@ -131,6 +131,20 @@
     "Mac": 0,
     "Linux": 0
   },
+  "snapshot_metadata": {
+    "available_source_fields": [
+      "Discount",
+      "Discount percent",
+      "Initial price",
+      "Last updated"
+    ],
+    "rows_with_reported_discount": 14823,
+    "initial_price_rows": 2223,
+    "initial_price_differs_from_price": 306,
+    "last_updated_rows": 2223,
+    "last_updated_min_utc": "2026-12-06T10:29:00+00:00",
+    "last_updated_max_utc": "2026-12-06T16:10:24+00:00"
+  },
   "top_genre_counts": {
     "Adventure": 13439,
     "Casual": 12304,

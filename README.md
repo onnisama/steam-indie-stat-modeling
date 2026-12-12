@@ -18,9 +18,15 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python code/01_data_prep.py
 ```
 
+终端会打印每步剔除量和剩余量。表头回归测试可独立运行，无需下载原始数据。
+
+```powershell
+.\.venv\Scripts\python -m unittest discover -s tests -v
+```
+
 ## 数据与目录
 
-数据来自 FronkonGames 的 Steam Games Dataset，源站标注 MIT。GitHub Release 附件提供本项目使用的原始快照，原始文件的 SHA-256 和大小见[预处理摘要](code/artifacts/preprocessing_summary.json)。课程提交使用 `data/` 中的精简数据。[上游数据集](https://huggingface.co/datasets/FronkonGames/steam-games-dataset)
+数据来自 FronkonGames 的 Steam Games Dataset。源站以 MIT 标注该数据集，分发时保留来源署名与相应许可声明。GitHub Release 附件内附来源说明，原始文件的 SHA-256 和大小见[预处理摘要](code/artifacts/preprocessing_summary.json)。Canvas 打包时将完整的精简 CSV 放入 `data/`，`raw_data/` 和原始数据 Release 附件留作复现用途。 [上游数据集](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) · [MIT 许可文本](https://spdx.org/licenses/MIT.html)
 
 ```text
 raw_data/games.csv                   原始快照，从 GitHub Release 解压获取
@@ -35,6 +41,7 @@ code/artifacts/eda_summary.json
 HANDOFF_GUIDE.md                     队友 B/C 的接口手册
 PART1_REPORT_DRAFT.md                报告段落、图注和答辩素材
 requirements.txt                     本次实测的直接依赖版本
+tests/test_data_prep.py              表头粘连回归测试
 ```
 
 ## 团队分工

@@ -41,7 +41,8 @@ def main():
         right.metric("破圈率", f"{df[cfg.TARGET_CLF].mean():.2%}")
         label = prep["label"]
         st.caption(f"破圈定义为累计评论 ≥ {label['review_threshold']} 条且好评占比 ≥ "
-                   f"{label['positive_ratio_threshold']:.0%}。价格和功能来自商店快照。")
+                   f"{label['positive_ratio_threshold']:.0%}。价格、语言、功能和标签来自商店快照。"
+                   f"发行年限按 {prep['reference_year']} 减发行年份计算。")
         chart(eda.plot_price_vs_reviews(df))
         chart(eda.plot_chinese_impact(df))
         chart(eda.plot_genre_landscape(df))

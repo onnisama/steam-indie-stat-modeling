@@ -13,23 +13,31 @@
 | 来源与时间 | FronkonGames 课程快照，样本发行年 2018–2025，固定基准年 2026 |
 | 标签 | `Log_Reviews = ln(Total_Reviews)`；至少 500 条评论且好评率 ≥ 80% 时 `Is_Hit = 1` |
 
+28,400 行是按研究条件保留的完整样本，文件大小满足课程的 10 MB 上限。以这一版本作为共同输入，补充提示词中的近似行数只作为估算。
+
 ## 列的用途与来源
 
 | 字段 | 构造及使用 |
 | --- | --- |
 | `AppID`, `Name`, `Release_Date` | 标识与核验信息；日期为 YYYY-MM-DD |
-| `Price` | 源表 Price，美元，样本内 0 < Price ≤ 60。跨期汇总含抓取时折扣价 |
+| `Price` | 源表 Price，美元，样本内 0 < Price ≤ 60。含抓取时折扣价 |
 | `Has_Chinese`, `Language_Count` | 已列语言是否含 Chinese、去重后的语言数。前者包含简体或繁体。空列表按“未列出”编码为 0 |
-| `Is_Early_Access` | Genres 或 Tags 含完整词条 Early Access，模拟器对应计划采用的发行模式 |
+| `Is_Early_Access` | 快照中的 Genres 或 Tags 含完整词条 Early Access。模拟器可用来描述拟议的发行模式，历史标志可能漏掉已退出抢先体验的游戏 |
 | `Has_Multiplayer`, `Has_Controller` | Categories 含 Multi-player 或 Co-op、含 controller；忽略大小写 |
 | `Has_Achievements`, `Cross_Platform` | 成就数大于 0、支持 Mac 或 Linux |
 | 六个 `Genre_*` | 按清洗后 Genres 的覆盖数选题材，排除 Indie 和 Early Access；可多选，均为 0 也有效 |
-| `Game_Age` | 2026 减发行年份，是观察期限控制量。训练取值 1–8。模拟器输入“计划观察至发售后第几年”，同一情景固定此值 |
+| `Game_Age` | 2026 减源表发行年份，训练取值 1–8。它用自然年差近似评论累积时间，同时包含发行批次差异。模拟器把它作为情景年限控制量，同一对比保持固定 |
 | `Price_Sq`, `Price_x_Multiplayer` | 价格平方、价格乘多人开关，保留各自主效应；模拟器通过同一函数即时生成 |
 | `Has_Simplified_Chinese` | EDA 的“简体中文”分组专用。330 款游戏列有中文但未列简体中文 |
 | `Total_Reviews`, `Positive_Ratio` | 标签审计与展示。与 `Log_Reviews`、`Is_Hit` 一起排除在所有输入矩阵之外 |
 
-特征白名单对应开发者可提前设定的方案及观察期限。原始表记录商店快照，价格、语言、成就、抢先体验状态可在上市后变化，Tags 也可能来自社区。此版能排除结果字段直接进入模型，不能核证每款游戏首发时的历史配置。若要验证真实发售时点的预测能力，应取得首发归档及固定期限后的结果。
+### 首发历史抽查
+
+样本中 14,823 款在源表至少一项折扣字段中有正值。只有 2,223 款（7.83%）的 `Initial price` 可用，其中 306 款与建模用的 `Price` 不同。`Last updated` 也只有 2,223 款可读取，它描述源数据更新时间。使用这些辅助字段做快照审计，逐款首发价格还需带日期的历史记录。 [快照审计结果](code/artifacts/preprocessing_summary.json)
+
+以 Hades（AppID 1145360）为例，Supergiant 公告记录该游戏于 2019 年 12 月 10 日在 Steam 开启抢先体验，标价 $24.99，后于 2020 年 9 月 17 日发行正式版。数据采用后一个日期，价格是 $7.49，源表列出 70% 折扣，`Is_Early_Access` 为 0。这个案例表明，快照字段无法完整回溯首发时的定价和发行状态。Steam 官方也确认玩家能添加或影响 Tags，它参与独立游戏筛选及抢先体验标记的构造。 [抢先体验公告](https://www.supergiantgames.com/blog/hades-now-available-on-steam-early-access/) · [正式发行公告](https://www.supergiantgames.com/blog/hades-now-out-of-early-access/) · [Steamworks 标签文档](https://partner.steamgames.com/doc/store/tags)
+
+**报告、参数页与模拟器共用口径。** 这是基于 Steam 商店快照、面向累计评论至少 10 条的付费独立游戏的条件性分析。方案差异反映模型关联，因果效果和真实首发时点的预测能力需要历史特征及固定观察窗口的结果另行验证。价格、语言、成就、分类、标签和平台都采用快照取值。
 
 ## 成员 B · 相同样本上做双任务
 
@@ -107,7 +115,7 @@ matrix = make_extended_features(base).loc[:, model_columns]
 
 ## 统计产物
 
-- `preprocessing_summary.json` 记录源文件与输出指纹、字段核验、逐步漏斗、缺失、价格分布、偏度及破圈阈值。
+- `preprocessing_summary.json` 记录源文件与输出指纹、字段核验、逐步漏斗、缺失、价格分布、快照辅助字段覆盖情况、偏度及破圈阈值。
 - `vif_table.csv` 每行一个基础输入，按 VIF 降序。
 - `eda_summary.json` 以六个公开函数名为键。`statistics` 中保留精确统计量，`conclusion` 可作图注。p 值为科学计数字符串，避免极小概率在 JSON/JavaScript 中变成 0。简体口径在 `plot_chinese_impact.statistics`，任一中文口径在其 `any_chinese` 子项。
 
