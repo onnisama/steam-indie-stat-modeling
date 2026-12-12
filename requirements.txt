@@ -1,0 +1,8 @@
+pandas==2.3.3
+numpy==2.5.5
+scipy==1.18.1
+statsmodels==0.15.0
+scikit-learn==1.10.0
+plotly==6.9.0
+streamlit==1.68.0
+joblib==1.6.0

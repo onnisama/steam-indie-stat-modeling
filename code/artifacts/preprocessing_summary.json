@@ -1,0 +1,196 @@
+{
+  "source_sha256": "7a55eeb8ac47044029c1095c26a21a98d97a44722a747bf5f70e3b6bbcdb89d6",
+  "source_bytes": 526170188,
+  "reference_year": 2026,
+  "header": {
+    "glued_header_detected": false,
+    "header_repaired": false,
+    "checked_columns": 46,
+    "preview": [
+      {
+        "Name": "Black Dragon Mage Playtest",
+        "Release date": "Aug 1, 2023",
+        "Price": "0.0",
+        "Positive": "0",
+        "Negative": "0"
+      },
+      {
+        "Name": "Supipara - Chapter 1 Spring Has Come!",
+        "Release date": "Jul 29, 2016",
+        "Price": "14.99",
+        "Positive": "296",
+        "Negative": "5"
+      },
+      {
+        "Name": "Mystery Solitaire The Black Raven",
+        "Release date": "May 6, 2019",
+        "Price": "2.99",
+        "Positive": "21",
+        "Negative": "5"
+      },
+      {
+        "Name": "버튜버 파라노이아 - Vtuber Paranoia",
+        "Release date": "Oct 31, 2024",
+        "Price": "14.99",
+        "Positive": "0",
+        "Negative": "0"
+      },
+      {
+        "Name": "Maze Quest VR",
+        "Release date": "Apr 24, 2025",
+        "Price": "4.99",
+        "Positive": "0",
+        "Negative": "0"
+      }
+    ]
+  },
+  "source_empty_raw": {
+    "AppID": 0,
+    "Name": 2,
+    "Release date": 0,
+    "Price": 0,
+    "Positive": 0,
+    "Negative": 0,
+    "Supported languages": 0,
+    "Genres": 8438,
+    "Tags": 70544,
+    "Categories": 8977,
+    "Achievements": 0,
+    "Mac": 0,
+    "Linux": 0
+  },
+  "invalid_date_raw": 0,
+  "price": {
+    "before": {
+      "n": 61184,
+      "minimum": 0.49,
+      "q1": 1.4849999999999999,
+      "median": 3.24,
+      "q3": 6.5625,
+      "p99": 29.99,
+      "maximum": 999.98,
+      "mean": 5.761061061715481
+    },
+    "after": {
+      "n": 60937,
+      "minimum": 0.49,
+      "q1": 1.39,
+      "median": 3.19,
+      "q3": 6.49,
+      "p99": 24.99,
+      "maximum": 59.99,
+      "mean": 4.981739173244498
+    },
+    "removed": 247
+  },
+  "invalid_review_counts_before_cut": 0,
+  "funnel": [
+    {
+      "stage": "原始记录",
+      "removed": 0,
+      "remaining": 154221
+    },
+    {
+      "stage": "独立游戏",
+      "removed": 48093,
+      "remaining": 106128
+    },
+    {
+      "stage": "2018–2025 年发售",
+      "removed": 34306,
+      "remaining": 71822
+    },
+    {
+      "stage": "付费游戏",
+      "removed": 10638,
+      "remaining": 61184
+    },
+    {
+      "stage": "价格 ≤ 60 美元",
+      "removed": 247,
+      "remaining": 60937
+    },
+    {
+      "stage": "至少 10 条评论",
+      "removed": 32537,
+      "remaining": 28400
+    }
+  ],
+  "source_empty_final_sample": {
+    "AppID": 0,
+    "Name": 0,
+    "Release date": 0,
+    "Price": 0,
+    "Positive": 0,
+    "Negative": 0,
+    "Supported languages": 0,
+    "Genres": 21,
+    "Tags": 0,
+    "Categories": 31,
+    "Achievements": 0,
+    "Mac": 0,
+    "Linux": 0
+  },
+  "top_genre_counts": {
+    "Adventure": 13439,
+    "Casual": 12304,
+    "Action": 12223,
+    "Simulation": 6991,
+    "RPG": 5980,
+    "Strategy": 5856
+  },
+  "unlisted_languages": 25,
+  "early_access_tag_only": 1278,
+  "label": {
+    "review_threshold": 500,
+    "positive_ratio_threshold": 0.8,
+    "candidates_tried": {
+      "500": 0.09816901408450704
+    },
+    "positives": 2788,
+    "negatives": 25612,
+    "positive_rate": 0.09816901408450704,
+    "reason": "按预设顺序采用首个正例占比在 8%–35% 内的阈值"
+  },
+  "skewness": {
+    "raw": 44.20311390052074,
+    "log": 1.3339471401750334
+  },
+  "output": {
+    "rows": 28400,
+    "columns": 25,
+    "bytes": 3405090,
+    "sha256": "efc45c356bfb145417da2f1f81d613b5fc0132878c413fd4ff5e253f89ef4695",
+    "missing": {
+      "AppID": 0,
+      "Name": 0,
+      "Release_Date": 0,
+      "Price": 0,
+      "Has_Chinese": 0,
+      "Language_Count": 0,
+      "Is_Early_Access": 0,
+      "Has_Multiplayer": 0,
+      "Has_Controller": 0,
+      "Has_Achievements": 0,
+      "Cross_Platform": 0,
+      "Genre_Adventure": 0,
+      "Genre_Casual": 0,
+      "Genre_Action": 0,
+      "Genre_Simulation": 0,
+      "Genre_RPG": 0,
+      "Genre_Strategy": 0,
+      "Game_Age": 0,
+      "Price_Sq": 0,
+      "Price_x_Multiplayer": 0,
+      "Has_Simplified_Chinese": 0,
+      "Total_Reviews": 0,
+      "Positive_Ratio": 0,
+      "Log_Reviews": 0,
+      "Is_Hit": 0
+    }
+  },
+  "highest_vif": {
+    "feature": "Has_Chinese",
+    "VIF": 1.27947787918429
+  }
+}

@@ -1,0 +1,7 @@
+raw_data/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+assignment_requirements.pdf
+.part1-*/

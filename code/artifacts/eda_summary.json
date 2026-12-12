@@ -1,0 +1,536 @@
+{
+  "plot_log_transform_comparison": {
+    "statistics": {
+      "n": 28400,
+      "raw_skew": 44.20311390052075,
+      "log_skew": 1.3339471401750351,
+      "overflow_start": 2360,
+      "overflow_n": 1417
+    },
+    "conclusion": "28,400 款游戏的样本偏度从 44.203 变为 1.334，分布的不对称程度减弱。"
+  },
+  "plot_price_vs_reviews": {
+    "statistics": {
+      "bins": [
+        {
+          "interval": "(0, 2]",
+          "n": 9829,
+          "mean": 3.7841921899592426
+        },
+        {
+          "interval": "(2, 5]",
+          "n": 9024,
+          "mean": 4.193143023401691
+        },
+        {
+          "interval": "(5, 10]",
+          "n": 5990,
+          "mean": 4.578586666900343
+        },
+        {
+          "interval": "(10, 15]",
+          "n": 2247,
+          "mean": 4.963557021521992
+        },
+        {
+          "interval": "(15, 20]",
+          "n": 938,
+          "mean": 5.282948310294166
+        },
+        {
+          "interval": "(20, 30]",
+          "n": 299,
+          "mean": 6.185497212471859
+        },
+        {
+          "interval": "(30, 40]",
+          "n": 47,
+          "mean": 6.419329174296792
+        },
+        {
+          "interval": "(40, 60]",
+          "n": 26,
+          "mean": 4.608542506823318
+        }
+      ],
+      "spearman_rho": 0.22243322751134545,
+      "p": "2.6434012e-315"
+    },
+    "conclusion": "(30, 40] 美元组均值最高，为 6.419（47 款）。逐款价格与热度的 Spearman ρ = 0.222（双侧 p = 2.6434012e-315）。分箱比较无法识别最优售价。"
+  },
+  "plot_chinese_impact": {
+    "statistics": {
+      "n_without": 16677,
+      "n_with": 11723,
+      "median_without": 3.36729582998647,
+      "median_with": 4.57471097850338,
+      "median_difference": 1.20741514851691,
+      "u": 135340523.0,
+      "z": 55.264615635619585,
+      "mann_whitney_p": "8.9759602e-666",
+      "welch_t": 57.281529042255926,
+      "welch_df": 19075.950946004286,
+      "welch_p": "5.3456541e-660",
+      "mean_difference": 1.1925816663944713,
+      "any_chinese": {
+        "n_without": 16347,
+        "n_with": 12053,
+        "median_without": 3.36729582998647,
+        "median_with": 4.55387689160054,
+        "median_difference": 1.1865810616140697,
+        "u": 136170286.5,
+        "z": 55.14803628549957,
+        "mann_whitney_p": "5.6115252e-663",
+        "welch_t": 57.33928662426887,
+        "welch_df": 19870.136139057988,
+        "welch_p": "3.2031158e-663",
+        "mean_difference": 1.1799512780160097
+      }
+    },
+    "conclusion": "支持组与未列组的对数评论数中位数分别为 4.575 和 3.367，差值为 +1.207。双侧 Mann–Whitney U 检验 p = 8.9759602e-666，Welch 均值检验 p = 5.3456541e-660。两组比较未调整预算、题材和发行年限。"
+  },
+  "plot_genre_landscape": {
+    "statistics": {
+      "genres": [
+        {
+          "genre": "冒险",
+          "column": "Genre_Adventure",
+          "n": 13439,
+          "hits": 1396,
+          "mean": 4.338089551526552,
+          "rate": 0.10387677654587395,
+          "low": 0.09883115543810349,
+          "high": 0.1091487919104659
+        },
+        {
+          "genre": "休闲",
+          "column": "Genre_Casual",
+          "n": 12304,
+          "hits": 953,
+          "mean": 4.026277175228613,
+          "rate": 0.07745448634590377,
+          "low": 0.07286200214912,
+          "high": 0.08231073591470703
+        },
+        {
+          "genre": "动作",
+          "column": "Genre_Action",
+          "n": 12223,
+          "hits": 1171,
+          "mean": 4.2541325464443425,
+          "rate": 0.09580299435490469,
+          "low": 0.09071154640146918,
+          "high": 0.10114842550716764
+        },
+        {
+          "genre": "模拟",
+          "column": "Genre_Simulation",
+          "n": 6991,
+          "hits": 876,
+          "mean": 4.575361992454836,
+          "rate": 0.12530396223716206,
+          "low": 0.11774864734289274,
+          "high": 0.1332708316771111
+        },
+        {
+          "genre": "角色扮演",
+          "column": "Genre_RPG",
+          "n": 5980,
+          "hits": 776,
+          "mean": 4.649129823238212,
+          "rate": 0.12976588628762542,
+          "low": 0.12148580392315332,
+          "high": 0.13852132853976493
+        },
+        {
+          "genre": "策略",
+          "column": "Genre_Strategy",
+          "n": 5856,
+          "hits": 631,
+          "mean": 4.4288931598562415,
+          "rate": 0.10775273224043716,
+          "low": 0.1000667803450527,
+          "high": 0.11595296485048498
+        }
+      ]
+    },
+    "conclusion": "冒险收录最多（13,439 款），角色扮演的平均对数评论数最高（4.649），角色扮演的破圈率最高（776/5,980 = 12.98%）。误差线为 Wilson 95% 区间；同一款游戏可计入多个题材。"
+  },
+  "plot_feature_heatmap": {
+    "statistics": {
+      "strongest": {
+        "Log_Reviews": {
+          "feature": "Has_Chinese",
+          "r": 0.338745699278814
+        },
+        "Is_Hit": {
+          "feature": "Has_Chinese",
+          "r": 0.19939216233689974
+        }
+      },
+      "matrix": {
+        "Price": {
+          "Price": 1.0,
+          "Has_Chinese": 0.0638653469010081,
+          "Language_Count": -0.05254984928196504,
+          "Is_Early_Access": 0.2222138514257308,
+          "Has_Multiplayer": 0.12718635988809318,
+          "Has_Controller": 0.13919916545151534,
+          "Has_Achievements": -0.018926950401292553,
+          "Cross_Platform": 0.0333326771210368,
+          "Genre_Adventure": 0.012773472957953112,
+          "Genre_Casual": -0.16907338132407934,
+          "Genre_Action": 0.022239211627623472,
+          "Genre_Simulation": 0.07546066028009546,
+          "Genre_RPG": 0.11362674279142466,
+          "Genre_Strategy": 0.07217872631429295,
+          "Game_Age": -0.11531729905170596,
+          "Log_Reviews": 0.2487790929858728,
+          "Is_Hit": 0.1683549865045537
+        },
+        "Has_Chinese": {
+          "Price": 0.0638653469010081,
+          "Has_Chinese": 1.0,
+          "Language_Count": 0.39723012242727707,
+          "Is_Early_Access": 0.006565987402639991,
+          "Has_Multiplayer": 0.03273829015277503,
+          "Has_Controller": 0.0779143149133171,
+          "Has_Achievements": 0.13371203058868053,
+          "Cross_Platform": -0.005173282395685576,
+          "Genre_Adventure": 0.02860462035895625,
+          "Genre_Casual": 0.01914520013544415,
+          "Genre_Action": -0.03574930005656334,
+          "Genre_Simulation": 0.04680425010785321,
+          "Genre_RPG": 0.12547462594900627,
+          "Genre_Strategy": 0.0827106087753904,
+          "Game_Age": -0.1369493590968856,
+          "Log_Reviews": 0.338745699278814,
+          "Is_Hit": 0.19939216233689974
+        },
+        "Language_Count": {
+          "Price": -0.05254984928196504,
+          "Has_Chinese": 0.39723012242727707,
+          "Language_Count": 1.0,
+          "Is_Early_Access": -0.023410884474170713,
+          "Has_Multiplayer": 0.012822784431183778,
+          "Has_Controller": 0.014430680573088474,
+          "Has_Achievements": 0.08111481553422514,
+          "Cross_Platform": -0.0007576825273072571,
+          "Genre_Adventure": -0.0014962793957984688,
+          "Genre_Casual": 0.05742269287944209,
+          "Genre_Action": -0.024780923379431368,
+          "Genre_Simulation": 0.047297477669243394,
+          "Genre_RPG": -0.06666881177110448,
+          "Genre_Strategy": 0.019111145093733684,
+          "Game_Age": -0.013426128073713605,
+          "Log_Reviews": 0.104990854864693,
+          "Is_Hit": 0.0769982186789597
+        },
+        "Is_Early_Access": {
+          "Price": 0.2222138514257308,
+          "Has_Chinese": 0.006565987402639991,
+          "Language_Count": -0.023410884474170713,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.17933847505655467,
+          "Has_Controller": -0.001716872044846148,
+          "Has_Achievements": -0.10913338399470675,
+          "Cross_Platform": -0.04183307373326553,
+          "Genre_Adventure": -0.046195738618916314,
+          "Genre_Casual": -0.0628969100407531,
+          "Genre_Action": 0.09037317645360321,
+          "Genre_Simulation": 0.10076459068619109,
+          "Genre_RPG": 0.07654810039506678,
+          "Genre_Strategy": 0.06989063724098189,
+          "Game_Age": -0.07692670148223794,
+          "Log_Reviews": 0.0584390791483495,
+          "Is_Hit": 0.021299165408261267
+        },
+        "Has_Multiplayer": {
+          "Price": 0.12718635988809318,
+          "Has_Chinese": 0.03273829015277503,
+          "Language_Count": 0.012822784431183778,
+          "Is_Early_Access": 0.17933847505655467,
+          "Has_Multiplayer": 1.0,
+          "Has_Controller": 0.1634649426272025,
+          "Has_Achievements": 0.015106827974609709,
+          "Cross_Platform": 0.028441014293418703,
+          "Genre_Adventure": -0.09977796174433896,
+          "Genre_Casual": -0.009356215319368968,
+          "Genre_Action": 0.2020847256652181,
+          "Genre_Simulation": 0.006877647767091833,
+          "Genre_RPG": -0.042140572947759795,
+          "Genre_Strategy": 0.03057853308644982,
+          "Game_Age": 0.0023878891531089403,
+          "Log_Reviews": 0.12361196467222242,
+          "Is_Hit": 0.06673821407268725
+        },
+        "Has_Controller": {
+          "Price": 0.13919916545151534,
+          "Has_Chinese": 0.0779143149133171,
+          "Language_Count": 0.014430680573088474,
+          "Is_Early_Access": -0.001716872044846148,
+          "Has_Multiplayer": 0.1634649426272025,
+          "Has_Controller": 1.0,
+          "Has_Achievements": 0.19348626406143146,
+          "Cross_Platform": 0.07077750259283067,
+          "Genre_Adventure": 0.0721457060517364,
+          "Genre_Casual": -0.11343421423929502,
+          "Genre_Action": 0.280669639410757,
+          "Genre_Simulation": -0.13218716243998035,
+          "Genre_RPG": -0.020890854640454454,
+          "Genre_Strategy": -0.16106357608110644,
+          "Game_Age": -0.03922796389881619,
+          "Log_Reviews": 0.14864866990506068,
+          "Is_Hit": 0.1141427478204296
+        },
+        "Has_Achievements": {
+          "Price": -0.018926950401292553,
+          "Has_Chinese": 0.13371203058868053,
+          "Language_Count": 0.08111481553422514,
+          "Is_Early_Access": -0.10913338399470675,
+          "Has_Multiplayer": 0.015106827974609709,
+          "Has_Controller": 0.19348626406143146,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.1305198459205179,
+          "Genre_Adventure": 0.009140320038028487,
+          "Genre_Casual": 0.004233277430315675,
+          "Genre_Action": 0.003297897783535457,
+          "Genre_Simulation": -0.07045199933397868,
+          "Genre_RPG": -0.026795637422389936,
+          "Genre_Strategy": 0.01527067221793844,
+          "Game_Age": -0.04315503090576225,
+          "Log_Reviews": 0.19334858615915593,
+          "Is_Hit": 0.11525747830932566
+        },
+        "Cross_Platform": {
+          "Price": 0.0333326771210368,
+          "Has_Chinese": -0.005173282395685576,
+          "Language_Count": -0.0007576825273072571,
+          "Is_Early_Access": -0.04183307373326553,
+          "Has_Multiplayer": 0.028441014293418703,
+          "Has_Controller": 0.07077750259283067,
+          "Has_Achievements": 0.1305198459205179,
+          "Cross_Platform": 1.0,
+          "Genre_Adventure": -0.01816601698735667,
+          "Genre_Casual": 0.009669632826125476,
+          "Genre_Action": -0.1036548253146173,
+          "Genre_Simulation": -0.02805063406928178,
+          "Genre_RPG": -0.0014176676988286604,
+          "Genre_Strategy": 0.05124618254374084,
+          "Game_Age": 0.07511657418657167,
+          "Log_Reviews": 0.10463182986147614,
+          "Is_Hit": 0.09593518202024617
+        },
+        "Genre_Adventure": {
+          "Price": 0.012773472957953112,
+          "Has_Chinese": 0.02860462035895625,
+          "Language_Count": -0.0014962793957984688,
+          "Is_Early_Access": -0.046195738618916314,
+          "Has_Multiplayer": -0.09977796174433896,
+          "Has_Controller": 0.0721457060517364,
+          "Has_Achievements": 0.009140320038028487,
+          "Cross_Platform": -0.01816601698735667,
+          "Genre_Adventure": 1.0,
+          "Genre_Casual": -0.10621568077715043,
+          "Genre_Action": 0.10497810458910797,
+          "Genre_Simulation": -0.09481855269889035,
+          "Genre_RPG": 0.1690389658761251,
+          "Genre_Strategy": -0.14260554037887743,
+          "Game_Age": -0.02589562266224174,
+          "Log_Reviews": 0.045799830528138276,
+          "Is_Hit": 0.01818106272511001
+        },
+        "Genre_Casual": {
+          "Price": -0.16907338132407934,
+          "Has_Chinese": 0.01914520013544415,
+          "Language_Count": 0.05742269287944209,
+          "Is_Early_Access": -0.0628969100407531,
+          "Has_Multiplayer": -0.009356215319368968,
+          "Has_Controller": -0.11343421423929502,
+          "Has_Achievements": 0.004233277430315675,
+          "Cross_Platform": 0.009669632826125476,
+          "Genre_Adventure": -0.10621568077715043,
+          "Genre_Casual": 1.0,
+          "Genre_Action": -0.16841317974968487,
+          "Genre_Simulation": 0.10725826024912916,
+          "Genre_RPG": -0.09355295667346121,
+          "Genre_Strategy": 0.054614824152141354,
+          "Game_Age": 0.02948000541010912,
+          "Log_Reviews": -0.11610050834173861,
+          "Is_Hit": -0.06086805505418305
+        },
+        "Genre_Action": {
+          "Price": 0.022239211627623472,
+          "Has_Chinese": -0.03574930005656334,
+          "Language_Count": -0.024780923379431368,
+          "Is_Early_Access": 0.09037317645360321,
+          "Has_Multiplayer": 0.2020847256652181,
+          "Has_Controller": 0.280669639410757,
+          "Has_Achievements": 0.003297897783535457,
+          "Cross_Platform": -0.1036548253146173,
+          "Genre_Adventure": 0.10497810458910797,
+          "Genre_Casual": -0.16841317974968487,
+          "Genre_Action": 1.0,
+          "Genre_Simulation": -0.14475442679657918,
+          "Genre_RPG": -0.008671813858910391,
+          "Genre_Strategy": -0.16177692348000308,
+          "Game_Age": 0.007603303554933426,
+          "Log_Reviews": -0.0003845360978574185,
+          "Is_Hit": -0.00691207566562084
+        },
+        "Genre_Simulation": {
+          "Price": 0.07546066028009546,
+          "Has_Chinese": 0.04680425010785321,
+          "Language_Count": 0.047297477669243394,
+          "Is_Early_Access": 0.10076459068619109,
+          "Has_Multiplayer": 0.006877647767091833,
+          "Has_Controller": -0.13218716243998035,
+          "Has_Achievements": -0.07045199933397868,
+          "Cross_Platform": -0.02805063406928178,
+          "Genre_Adventure": -0.09481855269889035,
+          "Genre_Casual": 0.10725826024912916,
+          "Genre_Action": -0.14475442679657918,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 0.0027970495201370973,
+          "Genre_Strategy": 0.18758794295181067,
+          "Game_Age": -0.040791155936035765,
+          "Log_Reviews": 0.10636955586510273,
+          "Is_Hit": 0.05211355075808646
+        },
+        "Genre_RPG": {
+          "Price": 0.11362674279142466,
+          "Has_Chinese": 0.12547462594900627,
+          "Language_Count": -0.06666881177110448,
+          "Is_Early_Access": 0.07654810039506678,
+          "Has_Multiplayer": -0.042140572947759795,
+          "Has_Controller": -0.020890854640454454,
+          "Has_Achievements": -0.026795637422389936,
+          "Cross_Platform": -0.0014176676988286604,
+          "Genre_Adventure": 0.1690389658761251,
+          "Genre_Casual": -0.09355295667346121,
+          "Genre_Action": -0.008671813858910391,
+          "Genre_Simulation": 0.0027970495201370973,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 0.0922057905312322,
+          "Game_Age": -0.051258891335711244,
+          "Log_Reviews": 0.11826333996335725,
+          "Is_Hit": 0.05484374340387309
+        },
+        "Genre_Strategy": {
+          "Price": 0.07217872631429295,
+          "Has_Chinese": 0.0827106087753904,
+          "Language_Count": 0.019111145093733684,
+          "Is_Early_Access": 0.06989063724098189,
+          "Has_Multiplayer": 0.03057853308644982,
+          "Has_Controller": -0.16106357608110644,
+          "Has_Achievements": 0.01527067221793844,
+          "Cross_Platform": 0.05124618254374084,
+          "Genre_Adventure": -0.14260554037887743,
+          "Genre_Casual": 0.054614824152141354,
+          "Genre_Action": -0.16177692348000308,
+          "Genre_Simulation": 0.18758794295181067,
+          "Genre_RPG": 0.0922057905312322,
+          "Genre_Strategy": 1.0,
+          "Game_Age": -0.013258440810860085,
+          "Log_Reviews": 0.051510200328993894,
+          "Is_Hit": 0.01641607350810971
+        },
+        "Game_Age": {
+          "Price": -0.11531729905170596,
+          "Has_Chinese": -0.1369493590968856,
+          "Language_Count": -0.013426128073713605,
+          "Is_Early_Access": -0.07692670148223794,
+          "Has_Multiplayer": 0.0023878891531089403,
+          "Has_Controller": -0.03922796389881619,
+          "Has_Achievements": -0.04315503090576225,
+          "Cross_Platform": 0.07511657418657167,
+          "Genre_Adventure": -0.02589562266224174,
+          "Genre_Casual": 0.02948000541010912,
+          "Genre_Action": 0.007603303554933426,
+          "Genre_Simulation": -0.040791155936035765,
+          "Genre_RPG": -0.051258891335711244,
+          "Genre_Strategy": -0.013258440810860085,
+          "Game_Age": 1.0,
+          "Log_Reviews": 0.030782294988375467,
+          "Is_Hit": 0.006119134022310919
+        },
+        "Log_Reviews": {
+          "Price": 0.2487790929858728,
+          "Has_Chinese": 0.338745699278814,
+          "Language_Count": 0.104990854864693,
+          "Is_Early_Access": 0.0584390791483495,
+          "Has_Multiplayer": 0.12361196467222242,
+          "Has_Controller": 0.14864866990506068,
+          "Has_Achievements": 0.19334858615915593,
+          "Cross_Platform": 0.10463182986147614,
+          "Genre_Adventure": 0.045799830528138276,
+          "Genre_Casual": -0.11610050834173861,
+          "Genre_Action": -0.0003845360978574185,
+          "Genre_Simulation": 0.10636955586510273,
+          "Genre_RPG": 0.11826333996335725,
+          "Genre_Strategy": 0.051510200328993894,
+          "Game_Age": 0.030782294988375467,
+          "Log_Reviews": 1.0,
+          "Is_Hit": 0.6818049772564759
+        },
+        "Is_Hit": {
+          "Price": 0.1683549865045537,
+          "Has_Chinese": 0.19939216233689974,
+          "Language_Count": 0.0769982186789597,
+          "Is_Early_Access": 0.021299165408261267,
+          "Has_Multiplayer": 0.06673821407268725,
+          "Has_Controller": 0.1141427478204296,
+          "Has_Achievements": 0.11525747830932566,
+          "Cross_Platform": 0.09593518202024617,
+          "Genre_Adventure": 0.01818106272511001,
+          "Genre_Casual": -0.06086805505418305,
+          "Genre_Action": -0.00691207566562084,
+          "Genre_Simulation": 0.05211355075808646,
+          "Genre_RPG": 0.05484374340387309,
+          "Genre_Strategy": 0.01641607350810971,
+          "Game_Age": 0.006119134022310919,
+          "Log_Reviews": 0.6818049772564759,
+          "Is_Hit": 1.0
+        }
+      }
+    },
+    "conclusion": "所选特征中，与对数评论数、破圈标签绝对相关最强的分别为中文（r = 0.339）和中文（r = 0.199）。两个目标共享评论数信息，彼此的相关性含有定义上的联系。"
+  },
+  "plot_cleaning_funnel": {
+    "statistics": {
+      "stages": [
+        {
+          "stage": "原始记录",
+          "removed": 0,
+          "remaining": 154221
+        },
+        {
+          "stage": "独立游戏",
+          "removed": 48093,
+          "remaining": 106128
+        },
+        {
+          "stage": "2018–2025 年发售",
+          "removed": 34306,
+          "remaining": 71822
+        },
+        {
+          "stage": "付费游戏",
+          "removed": 10638,
+          "remaining": 61184
+        },
+        {
+          "stage": "价格 ≤ 60 美元",
+          "removed": 247,
+          "remaining": 60937
+        },
+        {
+          "stage": "至少 10 条评论",
+          "removed": 32537,
+          "remaining": 28400
+        }
+      ]
+    },
+    "conclusion": "从 154,221 条保留 28,400 款，占 18.42%。“独立游戏”这一步剔除最多，共 48,093 条。"
+  }
+}

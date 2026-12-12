@@ -1,0 +1,3 @@
+/data/steam_indie_clean.csv text eol=lf
+/code/artifacts/*.csv text eol=lf
+/code/artifacts/*.json text eol=lf

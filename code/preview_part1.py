@@ -1,0 +1,70 @@
+"""成员 1 独立预览；六个图表函数也可独立导入最终系统。"""
+import json
+
+import pandas as pd
+import streamlit as st
+
+import config as cfg
+import eda_module as eda
+
+
+@st.cache_data(show_spinner=False)
+def load_results(_paths, versions):
+    # versions 含四个文件的修改时间与大小，原地重跑清洗后刷新缓存。
+    data, prep, vif, metrics = _paths
+    return (pd.read_csv(data, keep_default_na=False), json.loads(prep.read_text(encoding="utf-8")),
+            pd.read_csv(vif), json.loads(metrics.read_text(encoding="utf-8")))
+
+
+def chart(result):
+    figure, conclusion = result
+    st.plotly_chart(figure, width="stretch", theme=None, config={"displaylogo": False})
+    st.markdown(conclusion)
+
+
+def main():
+    st.set_page_config(page_title="Steam 独立游戏发行研究", layout="wide")
+    st.title("Steam 独立游戏发行研究")
+    st.caption("2018–2025 年发售 · 付费独立游戏 · 累计评论至少 10 条")
+    artifacts = cfg.ROOT / cfg.ARTIFACTS_DIR
+    paths = [cfg.ROOT / cfg.CLEAN_DATA_PATH, artifacts / "preprocessing_summary.json",
+             artifacts / "vif_table.csv", artifacts / "eda_summary.json"]
+    if any(not p.is_file() for p in paths):
+        st.error("缺少前期产物。请在项目根目录运行 python code/01_data_prep.py。")
+        st.stop()
+    df, prep, vif, metrics = load_results(paths, [(p.stat().st_mtime_ns, p.stat().st_size) for p in paths])
+    explore, quality = st.tabs(["📊 数据全景与可视化探索", "🧹 数据预处理与质量校验"])
+    with explore:
+        left, middle, right = st.columns(3)
+        left.metric("纳入游戏", f"{len(df):,} 款")
+        middle.metric("评论数中位数", f"{df['Total_Reviews'].median():,.0f} 条")
+        right.metric("破圈率", f"{df[cfg.TARGET_CLF].mean():.2%}")
+        label = prep["label"]
+        st.caption(f"破圈定义为累计评论 ≥ {label['review_threshold']} 条且好评占比 ≥ "
+                   f"{label['positive_ratio_threshold']:.0%}。价格和功能来自商店快照。")
+        chart(eda.plot_price_vs_reviews(df))
+        chart(eda.plot_chinese_impact(df))
+        chart(eda.plot_genre_landscape(df))
+        chart(eda.plot_feature_heatmap(df, cfg.FEATURE_COLS_BASE))
+    with quality:
+        chart(eda.plot_cleaning_funnel(prep))
+        h = prep["header"]
+        status = "已修复 DiscountDLC count" if h["header_repaired"] else "原始表头已对齐"
+        st.subheader("原始字段核验")
+        st.write(f"{status}。逐条检查 {h['checked_columns']} 列，以下为原文件前五条记录。")
+        st.dataframe(pd.DataFrame(h["preview"]), hide_index=True)
+        price = prep["price"]
+        st.write(f"价格上限筛去 {price['removed']:,} 款，最高价由 "
+                 f"{price['before']['maximum']:,.2f} 降至 {price['after']['maximum']:,.2f} 美元。"
+                 f"建模表缺失单元格共 {sum(prep['output']['missing'].values())} 个。")
+        chart(eda.plot_log_transform_comparison(df))
+        st.subheader("基础特征共线性")
+        top = vif.iloc[0]
+        st.write(f"最高 VIF 为 {top['VIF']:.3f}（{top['feature']}）。此表只覆盖基础设计矩阵。")
+        st.dataframe(vif, hide_index=True)
+        with st.expander("查看可复核的统计结果"):
+            st.json(metrics, expanded=False)
+
+
+if __name__ == "__main__":
+    main()
