@@ -1,0 +1,55 @@
+{
+  "test_positive_rate": 0.0982394366197183,
+  "test_always_negative_accuracy": 0.9017605633802817,
+  "default": {
+    "model": "logit",
+    "reason": "预先指定可解释且采用自然类别比例拟合的 Logit 为模拟器主模型。保留集用于最终评估。",
+    "probability": "未进行后校准的 Logit 概率。校准曲线及 Brier 分数在自然分布保留集上计算。"
+  },
+  "models": {
+    "logit": {
+      "aic_train": 12503.160679005356,
+      "bic_train": 12631.656692970717,
+      "odds_ratio_example": "其他变量固定，快照列有中文与未列中文相比，破圈胜算乘以 3.673（95% CI 3.296–4.094）。胜算是概率除以一减概率。该关联适用于累计评论至少十条的快照样本。",
+      "roc_auc": 0.7683361114260083,
+      "average_precision": 0.2846071425492289,
+      "brier": 0.07950281528292193,
+      "probability_scope": "unweighted model probability"
+    },
+    "lda": {
+      "class_weight": null,
+      "roc_auc": 0.7724108806063938,
+      "average_precision": 0.27100897823548376,
+      "brier": 0.0805611226408343,
+      "probability_scope": "unweighted model probability"
+    },
+    "decision_tree": {
+      "class_weight": null,
+      "roc_auc": 0.7670522057496022,
+      "average_precision": 0.2560221131959287,
+      "brier": 0.08082713160892789,
+      "probability_scope": "unweighted model probability"
+    },
+    "random_forest_classifier": {
+      "class_weight": null,
+      "roc_auc": 0.7979248977284018,
+      "average_precision": 0.3049422011674796,
+      "brier": 0.07748655799652569,
+      "probability_scope": "unweighted model probability"
+    },
+    "decision_tree_balanced": {
+      "class_weight": "balanced",
+      "roc_auc": 0.7610903278989082,
+      "average_precision": 0.24567780878204243,
+      "brier": 0.19019772534814458,
+      "probability_scope": "class-weighted score; may differ from natural-distribution probabilities"
+    },
+    "random_forest_classifier_balanced": {
+      "class_weight": "balanced",
+      "roc_auc": 0.7989526870524086,
+      "average_precision": 0.3097688088471623,
+      "brier": 0.16842735584239774,
+      "probability_scope": "class-weighted score; may differ from natural-distribution probabilities"
+    }
+  }
+}

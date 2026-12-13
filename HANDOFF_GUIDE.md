@@ -41,34 +41,39 @@
 
 ## 成员 B · 相同样本上做双任务
 
-把以下示例放在 `code/` 下的脚本中，从项目根目录运行。Python 会把脚本所在目录加入导入路径。使用字符串列名列表做正向选择；整表删去一个目标后仍会留下另一个目标及其构造字段。
+模型脚本从 `modeling_data` 读取共用切分。入口按数值 AppID 排序，按 `Is_Hit` 分层，使用 `config.py` 的白名单构造特征矩阵。基础和扩展输入、两个目标均以 AppID 为索引。
 
 ```python
-import pandas as pd
-from sklearn.model_selection import train_test_split
-from config import (
-    ROOT, CLEAN_DATA_PATH, ARTIFACTS_DIR, FEATURE_COLS_BASE, FEATURE_COLS_EXTENDED,
-    TARGET_REG, TARGET_CLF, RANDOM_STATE, TEST_SIZE,
-)
+from modeling_data import load_modeling_split
 
-df = pd.read_csv(ROOT / CLEAN_DATA_PATH, keep_default_na=False).set_index("AppID")
-train_ids, test_ids = train_test_split(
-    df.index.to_numpy(), test_size=TEST_SIZE, random_state=RANDOM_STATE,
-    stratify=df[TARGET_CLF],
-)
-X_train = df.loc[train_ids, FEATURE_COLS_BASE]
-X_test = df.loc[test_ids, FEATURE_COLS_BASE]
-X_train_extended = df.loc[train_ids, FEATURE_COLS_EXTENDED]
-y_reg_train, y_reg_test = df.loc[train_ids, TARGET_REG], df.loc[test_ids, TARGET_REG]
-y_clf_train, y_clf_test = df.loc[train_ids, TARGET_CLF], df.loc[test_ids, TARGET_CLF]
-output_dir = ROOT / ARTIFACTS_DIR
+split = load_modeling_split()
+X_train, X_test = split.train.X_base, split.test.X_base
+X_train_extended, X_test_extended = split.train.X_extended, split.test.X_extended
+y_reg_train, y_reg_test = split.train.y_reg, split.test.y_reg
+y_clf_train, y_clf_test = split.train.y_clf, split.test.y_clf
+train_ids, test_ids = X_train.index, X_test.index
 ```
+
+运行 `python code/modeling_data.py` 生成 `code/artifacts/modeling_split.json`。其中记录源 CSV 的 SHA-256、切分标识、各组类别计数和有序列名。切分标识是两组有序 AppID 列表的 SHA-256，可用来核对复跑是否保持同一顺序和归属。
 
 同一组 AppID 用于两个任务及所有比较模型。固定 `RANDOM_STATE=42`、`TEST_SIZE=0.2` 得到 22,720 个训练样本和 5,680 个测试样本。标准化、中心化、重采样、正则化强度和分类阈值均在训练侧拟合或选择。保留默认标签阈值以维持跨模型可比性。全样本 EDA 适合解释样本结构，最终泛化指标由保留集给出。由于设有十条评论的纳入门槛，模型输出是对这类付费独立游戏的条件性估计。
 
 **共线性。** 带截距的 15 项基础特征 VIF 范围 1.047–1.279。最高为 `Has_Chinese`（1.279），其次是 `Has_Controller`（1.219）与 `Language_Count`（1.219）。`Has_Chinese` 与 `Language_Count` 的 Pearson r 为 0.397，基础矩阵未出现 VIF ≥ 5 的项。扩展后 `Price` 与 `Price_Sq` 的 r 为 0.860，`Has_Multiplayer` 与价格交互项的 r 为 0.721。解释扩展 OLS 前应重算扩展矩阵 VIF。若选择中心化价格，请把训练集均值和整个变换随模型封装，使预测与训练使用相同变换。
 
-**预测接口。** B 在保存模型时一并保存有序列名、是否包含截距及已拟合的变换。statsmodels 公式接口、手工添加常数的设计矩阵和 sklearn Pipeline 的输入方式不同，C 应使用对应接口。回归预测是自然对数尺度，直接取指数描述典型评论量；估计原尺度条件均值需要处理回变换偏差。
+**预测接口。** `model_index.json` 记录模型版本、依赖、文件指纹、有序列名、训练阶段拟合的变换、默认模型和分类阈值。模拟器从已发布的索引加载默认模型，传入 15 项基础字段即可。接口会按模型生成扩展特征及截距。以下代码可放在 `code/` 下回放索引自带的一条预测。
+
+```python
+from config import ARTIFACTS_DIR, ROOT
+from model_io import load_model, predict
+
+folder = ROOT / ARTIFACTS_DIR
+for name in ("ols_extended", "logit"):
+    estimator, entry = load_model(folder, name)
+    scenario = entry["example"]["input"]
+    print(predict(estimator, entry, scenario))
+```
+
+`log_reviews` 的尺度是自然对数，`typical_reviews` 是直接取指数的典型评论量。估计原尺度条件均值需要处理回变换偏差。`probability` 是在商店快照中累计评论至少 10 条的付费独立游戏的条件破圈概率。`is_hit` 按训练侧五折样本外预测选出的 Youden J 阈值产生。允许传入多行 DataFrame 来比较方案。加载 Joblib 时使用本项目发布或由本地可信代码生成的文件。
 
 ## 成员 C · 复用两页图表
 
@@ -118,5 +123,7 @@ matrix = make_extended_features(base).loc[:, model_columns]
 - `preprocessing_summary.json` 记录源文件与输出指纹、字段核验、逐步漏斗、缺失、价格分布、快照辅助字段覆盖情况、偏度及破圈阈值。
 - `vif_table.csv` 每行一个基础输入，按 VIF 降序。
 - `eda_summary.json` 以六个公开函数名为键。`statistics` 中保留精确统计量，`conclusion` 可作图注。p 值为科学计数字符串，避免极小概率在 JSON/JavaScript 中变成 0。简体口径在 `plot_chinese_impact.statistics`，任一中文口径在其 `any_chinese` 子项。
+- `model_evaluation_index.json` 列出指标、系数、VIF、Q-Q、ROC、混淆矩阵、阈值、校准和敏感性分析入口。`classification_thresholds.csv` 每行是一个模型和阈值策略，混淆矩阵字段为 `tn`、`fp`、`fn`、`tp`。`regression_price_effects.csv` 的价格单位是美元，对数差可按 `100 × (exp(差) − 1)` 转为典型评论量百分比。
+- `sensitivity_metrics.json` 同列两个样本口径的分母、基准率与保留集指标。`sensitivity_coefficients.csv`、`sensitivity_pr.csv` 和 `sensitivity_calibration.csv` 可用于报告和评估页。默认 Logit 仍使用累计评论至少 10 条的主口径。
 
 团队正式提交后，由成员 1 汇总真实提交记录与协作截图。当前本地交付的核验依据是数据指纹、脚本及统计产物。

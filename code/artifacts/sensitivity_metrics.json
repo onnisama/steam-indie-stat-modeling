@@ -1,0 +1,66 @@
+{
+  "audit": {
+    "source_sha256": "7a55eeb8ac47044029c1095c26a21a98d97a44722a747bf5f70e3b6bbcdb89d6",
+    "added_rows": 32537,
+    "zero_review_rows": 15017,
+    "split_id": "065076ebe1081bf848d1a16fb0f5aa7c85709e101bbaca6adc1f4f318f762b7a",
+    "shared_split_id": "cf5760c8dc15f3dbccd54f9d4da484cef943e4457d1c4069ab8339a654c6024e",
+    "shared_train_rows": 22720,
+    "shared_test_rows": 5680
+  },
+  "label": {
+    "minimum_reviews": 500,
+    "minimum_positive_ratio": 0.8
+  },
+  "comparison": "两版使用同一特征和 Logit。共有样本沿用主切分；新增样本单独按 80/20 切分。各指标以各自自然分布保留集为分母。",
+  "scopes": {
+    "at_least_10_reviews": {
+      "n": 28400,
+      "positives": 2788,
+      "positive_rate": 0.09816901408450704,
+      "train_n": 22720,
+      "test_n": 5680,
+      "test_positives": 558,
+      "test_positive_rate": 0.0982394366197183,
+      "probabilities": "未校准 Logit 在该口径自然分布保留集上的概率",
+      "roc_auc": 0.7683361114260083,
+      "average_precision": 0.2846071425492289,
+      "brier": 0.07950281528292193,
+      "youden_j_oof": {
+        "threshold": 0.10042170943696656,
+        "accuracy": 0.703169014084507,
+        "precision": 0.2059436913451512,
+        "recall": 0.7078853046594982,
+        "f1": 0.31906300484652667,
+        "tn": 3599,
+        "fp": 1523,
+        "fn": 163,
+        "tp": 395
+      }
+    },
+    "includes_0_to_9_reviews": {
+      "n": 60937,
+      "positives": 2788,
+      "positive_rate": 0.045752170274217636,
+      "train_n": 48749,
+      "test_n": 12188,
+      "test_positives": 558,
+      "test_positive_rate": 0.04578273711847719,
+      "probabilities": "未校准 Logit 在该口径自然分布保留集上的概率",
+      "roc_auc": 0.8311499736499043,
+      "average_precision": 0.22730088430220136,
+      "brier": 0.039079869128200134,
+      "youden_j_oof": {
+        "threshold": 0.04780013000636558,
+        "accuracy": 0.7609944207417132,
+        "precision": 0.13329180940516974,
+        "recall": 0.7670250896057348,
+        "f1": 0.2271159458742372,
+        "tn": 8847,
+        "fp": 2783,
+        "fn": 130,
+        "tp": 428
+      }
+    }
+  }
+}

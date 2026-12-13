@@ -1,0 +1,618 @@
+{
+  "schema_version": 1,
+  "model_version": "2026.12.1",
+  "split_id": "cf5760c8dc15f3dbccd54f9d4da484cef943e4457d1c4069ab8339a654c6024e",
+  "dataset_sha256": "efc45c356bfb145417da2f1f81d613b5fc0132878c413fd4ff5e253f89ef4695",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "sample_scope": "2018–2025 年发行、价格不超过 60 美元、累计评论至少 10 条的付费独立游戏商店快照",
+  "label": {
+    "minimum_reviews": 500,
+    "minimum_positive_ratio": 0.8
+  },
+  "input_units": {
+    "Price": "USD",
+    "Price_Sq": "USD^2",
+    "Price_x_Multiplayer": "USD",
+    "Language_Count": "count of listed languages",
+    "Game_Age": "years from release year to 2026",
+    "Has_Chinese": "0/1",
+    "Is_Early_Access": "0/1",
+    "Has_Multiplayer": "0/1",
+    "Has_Controller": "0/1",
+    "Has_Achievements": "0/1",
+    "Genre_Adventure": "0/1",
+    "Genre_Casual": "0/1",
+    "Genre_Action": "0/1",
+    "Genre_Simulation": "0/1",
+    "Genre_RPG": "0/1",
+    "Genre_Strategy": "0/1",
+    "Cross_Platform": "0/1"
+  },
+  "defaults": {
+    "regression": "ols_extended",
+    "classification": "logit"
+  },
+  "models": {
+    "ols_base": {
+      "file": "models/candidates/ols_base.joblib",
+      "bundled": false,
+      "task": "regression",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": true,
+      "transform": "none",
+      "threshold": null,
+      "threshold_source": null,
+      "output_scale": "ln(Total_Reviews)",
+      "sha256": "9a3070339ae2eb92c1d0ea215d376846d7beed6771245c4051fdaba503738ca5",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "log_reviews": 5.52300678025425,
+          "typical_reviews": 250.38676446329953
+        }
+      }
+    },
+    "ols_extended": {
+      "file": "models/ols_extended.joblib",
+      "bundled": true,
+      "task": "regression",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age",
+        "Price_Sq",
+        "Price_x_Multiplayer"
+      ],
+      "constant": true,
+      "transform": "config.make_extended_features",
+      "threshold": null,
+      "threshold_source": null,
+      "output_scale": "ln(Total_Reviews)",
+      "sha256": "7ff6579d8b65b84f73e53e3edabee0efcc192ba3f9cc01cfa2632dffa994aee7",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "log_reviews": 5.536507264017839,
+          "typical_reviews": 253.7900280734967
+        }
+      }
+    },
+    "ridge": {
+      "file": "models/candidates/ridge.joblib",
+      "bundled": false,
+      "task": "regression",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "StandardScaler fitted inside sklearn Pipeline",
+      "threshold": null,
+      "threshold_source": null,
+      "output_scale": "ln(Total_Reviews)",
+      "sha256": "ab019bec4119a0aafa8d010640e0f787aa50ffcd1a0af5c39c832d25f727f56a",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "log_reviews": 5.519879562744446,
+          "typical_reviews": 249.60497364134656
+        }
+      }
+    },
+    "lasso": {
+      "file": "models/candidates/lasso.joblib",
+      "bundled": false,
+      "task": "regression",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "StandardScaler fitted inside sklearn Pipeline",
+      "threshold": null,
+      "threshold_source": null,
+      "output_scale": "ln(Total_Reviews)",
+      "sha256": "ce1e81278603e72f46c6761f9edaf2e5cec2eb87699c3309e15eb3fa3c126197",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "log_reviews": 5.522683097305412,
+          "typical_reviews": 250.3057316522052
+        }
+      }
+    },
+    "random_forest_regressor": {
+      "file": "models/candidates/random_forest_regressor.joblib",
+      "bundled": false,
+      "task": "regression",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": null,
+      "threshold_source": null,
+      "output_scale": "ln(Total_Reviews)",
+      "sha256": "2c2ed9802b4df66782fae4368c980a4dfe133db0d065443c392d6b12a82e142d",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "log_reviews": 5.5944403690599644,
+          "typical_reviews": 268.9271080419264
+        }
+      }
+    },
+    "logit": {
+      "file": "models/logit.joblib",
+      "bundled": true,
+      "task": "classification",
+      "method": "predict",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": true,
+      "transform": "none",
+      "threshold": 0.10042170943696656,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "P(Is_Hit=1 | inputs, sample scope)",
+      "sha256": "e3cc2f6f06eed5cf5891f313fe4750294c53ebc538c75ff42f65cb350c49c573",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.20646416095168177,
+          "is_hit": 1
+        }
+      }
+    },
+    "lda": {
+      "file": "models/candidates/lda.joblib",
+      "bundled": false,
+      "task": "classification",
+      "method": "predict_proba",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": 0.10305777130696084,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "P(Is_Hit=1 | inputs, sample scope)",
+      "sha256": "234b2b429b021820e8ac662e558f26076f2654d3392470496c697562a26d31e1",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.18530640550627536,
+          "is_hit": 1
+        }
+      }
+    },
+    "decision_tree": {
+      "file": "models/candidates/decision_tree.joblib",
+      "bundled": false,
+      "task": "classification",
+      "method": "predict_proba",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": 0.08098591549295775,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "P(Is_Hit=1 | inputs, sample scope)",
+      "sha256": "b0792f7283d2635abb82b02ae0bda72aaa1910df8d43815b0572652c5df20fce",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.2535211267605634,
+          "is_hit": 1
+        }
+      }
+    },
+    "random_forest_classifier": {
+      "file": "models/candidates/random_forest_classifier.joblib",
+      "bundled": false,
+      "task": "classification",
+      "method": "predict_proba",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": 0.10421707549453141,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "P(Is_Hit=1 | inputs, sample scope)",
+      "sha256": "6ec5d7454114726a87d20478539b391ae97204bc1bddc2739d835562e9f9bf99",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.2581505931109077,
+          "is_hit": 1
+        }
+      }
+    },
+    "decision_tree_balanced": {
+      "file": "models/candidates/decision_tree_balanced.joblib",
+      "bundled": false,
+      "task": "classification",
+      "method": "predict_proba",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": 0.5532014664506729,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "class-weighted score (uncalibrated)",
+      "sha256": "0d2c98ca95987c8bac7ac7fee53685ac7229ec937689f7a97cc9a468c1185bcf",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.8224814575106968,
+          "is_hit": 1
+        }
+      }
+    },
+    "random_forest_classifier_balanced": {
+      "file": "models/candidates/random_forest_classifier_balanced.joblib",
+      "bundled": false,
+      "task": "classification",
+      "method": "predict_proba",
+      "columns": [
+        "Price",
+        "Has_Chinese",
+        "Language_Count",
+        "Is_Early_Access",
+        "Has_Multiplayer",
+        "Has_Controller",
+        "Has_Achievements",
+        "Cross_Platform",
+        "Genre_Adventure",
+        "Genre_Casual",
+        "Genre_Action",
+        "Genre_Simulation",
+        "Genre_RPG",
+        "Genre_Strategy",
+        "Game_Age"
+      ],
+      "constant": false,
+      "transform": "none",
+      "threshold": 0.48542729332404455,
+      "threshold_source": "Youden J, 5-fold out-of-fold training predictions",
+      "output_scale": "class-weighted score (uncalibrated)",
+      "sha256": "aecf440a26c7416cd4cb7729f27d673dbc35ee534bd756467403bfdc63451dbc",
+      "example": {
+        "input": {
+          "Price": 9.74,
+          "Has_Chinese": 1.0,
+          "Language_Count": 11.0,
+          "Is_Early_Access": 1.0,
+          "Has_Multiplayer": 0.0,
+          "Has_Controller": 0.0,
+          "Has_Achievements": 1.0,
+          "Cross_Platform": 0.0,
+          "Genre_Adventure": 0.0,
+          "Genre_Casual": 0.0,
+          "Genre_Action": 0.0,
+          "Genre_Simulation": 1.0,
+          "Genre_RPG": 1.0,
+          "Genre_Strategy": 1.0,
+          "Game_Age": 2.0
+        },
+        "output": {
+          "probability": 0.7104955356902656,
+          "is_hit": 1
+        }
+      }
+    }
+  }
+}

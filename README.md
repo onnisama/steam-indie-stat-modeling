@@ -24,6 +24,17 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
+### 建模与复跑
+
+仓库附默认扩展 OLS、Logit 和评估产物。统一入口使用定版精简 CSV 复跑两项任务；追加 `--raw` 可从同一份原始快照复跑低评论量敏感性分析。
+
+```powershell
+.\.venv\Scripts\python code/02_modeling.py
+.\.venv\Scripts\python code/02_modeling.py --raw raw_data/games.csv
+```
+
+`--output` 可指定其他产物目录，例如 `--output .venv/check-artifacts`。候选模型在本地生成至 `models/candidates/`。字段、尺度和调用示例见 [交接指南](HANDOFF_GUIDE.md)，报告可引用 [建模结果](MODELING_RESULTS.md)。
+
 ## 数据与目录
 
 数据来自 FronkonGames 的 Steam Games Dataset。源站以 MIT 标注该数据集，分发时保留来源署名与相应许可声明。GitHub Release 附件内附来源说明，原始文件的 SHA-256 和大小见[预处理摘要](code/artifacts/preprocessing_summary.json)。Canvas 打包时将完整的精简 CSV 放入 `data/`，`raw_data/` 和原始数据 Release 附件留作复现用途。 [上游数据集](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) · [MIT 许可文本](https://spdx.org/licenses/MIT.html)
@@ -33,6 +44,10 @@ raw_data/games.csv                   原始快照，从 GitHub Release 解压获
 data/steam_indie_clean.csv           28,400 行 × 25 列，3.405090 MB
 code/config.py                       路径、目标、切分参数、特征及扩展公式
 code/01_data_prep.py                 全量清洗与诊断入口
+code/02_modeling.py                  双任务训练与产物校验入口
+code/02_regression.py                OLS 及回归基线
+code/03_classification.py            Logit 及分类基线
+code/04_sensitivity.py               十条评论门槛敏感性分析
 code/eda_module.py                   六个独立 Plotly 函数
 code/preview_part1.py                双 Tab 预览入口
 code/artifacts/preprocessing_summary.json
@@ -49,13 +64,13 @@ tests/test_data_prep.py              表头粘连回归测试
 | 成员 | 负责内容 | 交付入口与状态 |
 | --- | --- | --- |
 | 成员 1 | 研究定义、数据与可视化、清洗诊断 | 双 Tab 预览、精简 CSV、统计产物和交接文档已在本地运行 |
-| 成员 B | 课程回归与分类基准、优化、评估、参数解读 | 后续提交 `02_regression.py`、`03_classification.py` 与模型产物 |
+| 成员 B | 课程回归与分类基准、优化、评估、参数解读 | `02_modeling.py`、模型产物与 [建模结果](MODELING_RESULTS.md) |
 | 成员 C | 五页原型、发行模拟器、视频与项目打包 | 后续提交 `app.py`、系统截图和最终材料 |
 
 **协作入口**　建模与整合从[交接指南](HANDOFF_GUIDE.md)开始。报告作者可直接取用[前期报告素材](PART1_REPORT_DRAFT.md)。
 
 ## 后续展示
 
-- 模型结果与参数图由成员 B 在评估完成后补入。
+- 参数页与原型可通过交接指南读取模型、评估数据和曲线。
 - 最终系统截图、演示视频由成员 C 在系统整合后补入。
 - 三人贡献记录与协作截图在团队实际提交后补入。
