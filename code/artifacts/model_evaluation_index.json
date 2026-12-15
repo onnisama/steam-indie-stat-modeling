@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "split_id": "cf5760c8dc15f3dbccd54f9d4da484cef943e4457d1c4069ab8339a654c6024e",
+  "regression": {
+    "metrics": "regression_metrics.json",
+    "price_effects": "regression_price_effects.csv",
+    "ols_base": {
+      "coefficients": "ols_base_coefficients.csv",
+      "qq": "ols_base_qq.csv",
+      "vif": "ols_base_vif.csv"
+    },
+    "ols_extended": {
+      "coefficients": "ols_extended_coefficients.csv",
+      "qq": "ols_extended_qq.csv",
+      "vif": "ols_extended_vif.csv"
+    }
+  },
+  "classification": {
+    "metrics": "classification_metrics.json",
+    "coefficients": "logit_coefficients.csv",
+    "roc": "classification_roc.csv",
+    "thresholds": "classification_thresholds.csv",
+    "calibration": "classification_calibration.csv"
+  },
+  "sensitivity": {
+    "coefficients": "sensitivity_coefficients.csv",
+    "pr": "sensitivity_pr.csv",
+    "roc": "sensitivity_roc.csv",
+    "calibration": "sensitivity_calibration.csv",
+    "metrics": "sensitivity_metrics.json"
+  }
+}

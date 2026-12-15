@@ -1,0 +1,112 @@
+{
+  "ols_base": {
+    "adjusted_r2_train": 0.24007438763027833,
+    "aic_train": 83061.05260521764,
+    "bic_train": 83189.548619183,
+    "breusch_pagan": {
+      "lm": 1775.3657726897432,
+      "lm_p": 0.0,
+      "f": 128.2998597339692,
+      "f_p": 0.0
+    },
+    "coefficient_covariance": "nonrobust",
+    "test": {
+      "r2": 0.2406040993744193,
+      "rmse": 1.484411471756874,
+      "mae": 1.1427573975217928
+    }
+  },
+  "ols_extended": {
+    "adjusted_r2_train": 0.24140776862497126,
+    "aic_train": 83023.15111683295,
+    "bic_train": 83167.70913254398,
+    "breusch_pagan": {
+      "lm": 1781.9819138859223,
+      "lm_p": 0.0,
+      "f": 113.65352740212549,
+      "f_p": 0.0
+    },
+    "coefficient_covariance": "HC3",
+    "test": {
+      "r2": 0.244157182777076,
+      "rmse": 1.480934746673515,
+      "mae": 1.140712425412325
+    },
+    "price_effects": {
+      "quadratic_hc3_ci": [
+        -0.0012159890578189979,
+        -0.0005380747118399407
+      ],
+      "turning_points": [
+        {
+          "has_multiplayer": 0,
+          "train_n": 18929,
+          "price_support_usd": [
+            0.49,
+            59.99
+          ],
+          "turning_price_usd": 44.94882175432999,
+          "turning_price_simulated_ci": [
+            34.9754408488792,
+            66.82647353682992
+          ],
+          "quadratic_ci_excludes_zero": true,
+          "point_within_support": true,
+          "interval_within_support": false
+        },
+        {
+          "has_multiplayer": 1,
+          "train_n": 3791,
+          "price_support_usd": [
+            0.49,
+            59.99
+          ],
+          "turning_price_usd": 54.01152832490523,
+          "turning_price_simulated_ci": [
+            40.72140214332571,
+            82.01283063222702
+          ],
+          "quadratic_ci_excludes_zero": true,
+          "point_within_support": true,
+          "interval_within_support": false
+        }
+      ],
+      "interpretation": "快照条件关联。比较同一多人状态下加价一美元，exp(对数预测差)-1 表示典型评论量的相对差异。"
+    }
+  },
+  "ridge": {
+    "cv_rmse_train": 1.5054008681418116,
+    "best_params": {
+      "ridge__alpha": 100
+    },
+    "test": {
+      "r2": 0.24062811028102526,
+      "rmse": 1.4843880041907964,
+      "mae": 1.1428056204378414
+    }
+  },
+  "lasso": {
+    "cv_rmse_train": 1.5054027500104619,
+    "best_params": {
+      "lasso__alpha": 0.0001
+    },
+    "test": {
+      "r2": 0.2406046198948949,
+      "rmse": 1.484410963019141,
+      "mae": 1.1427619711494743
+    }
+  },
+  "random_forest_regressor": {
+    "cv_rmse_train": 1.4270615234395874,
+    "best_params": {
+      "max_depth": 12,
+      "max_features": 0.7,
+      "min_samples_leaf": 10
+    },
+    "test": {
+      "r2": 0.32433406614739835,
+      "rmse": 1.4001874775394605,
+      "mae": 1.0680613590346477
+    }
+  }
+}

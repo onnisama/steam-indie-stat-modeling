@@ -80,7 +80,7 @@ def describe_snapshot_metadata(df):
     return audit
 
 
-def filter_sample(raw, summary):
+def filter_sample(raw, summary, *, min_reviews=cfg.MIN_REVIEWS):
     funnel = [dict(stage="原始记录", removed=0, remaining=len(raw))]
     df = raw.copy()
     if df["AppID"].eq("").any() or df["AppID"].duplicated().any():
@@ -108,7 +108,7 @@ def filter_sample(raw, summary):
     valid = (counts.ge(0) & counts.mod(1).eq(0)).all(axis=1)
     summary["invalid_review_counts_before_cut"] = int((~valid).sum())
     df["Total_Reviews"] = counts.sum(axis=1, skipna=False)
-    keep(valid & df["Total_Reviews"].ge(cfg.MIN_REVIEWS), f"至少 {cfg.MIN_REVIEWS} 条评论")
+    keep(valid & df["Total_Reviews"].ge(min_reviews), f"至少 {min_reviews} 条评论")
     summary["funnel"] = funnel
     summary["source_empty_final_sample"] = {
         k: int(raw.loc[df.index, k].eq("").sum()) for k in FIELDS
@@ -117,7 +117,7 @@ def filter_sample(raw, summary):
     return df
 
 
-def build_dataset(df, summary):
+def build_features(df, summary, *, verify_top_genres=True):
     base = df[["Price"]].copy()
     langs = df["Supported languages"].map(language_tokens)
     categories = df["Categories"].str.casefold()
@@ -136,17 +136,22 @@ def build_dataset(df, summary):
     base["Cross_Platform"] = platform.eq("true").any(axis=1)
     counts = df["genres"].explode().dropna().value_counts().drop(["indie", "early access"], errors="ignore")
     top = set(counts.head(6).index)
-    if top != {genre.casefold() for genre in cfg.GENRES}:
+    if verify_top_genres and top != {genre.casefold() for genre in cfg.GENRES}:
         raise ValueError(f"本快照前六题材已改变，请同步配置与队友接口：{counts.head(6).to_dict()}")
     for genre in cfg.GENRES:
         base[f"Genre_{genre}"] = df["genres"].map(lambda group: genre.casefold() in group)
-    summary["top_genre_counts"] = {g: int(counts[g.casefold()]) for g in cfg.GENRES}
+    summary["top_genre_counts"] = {g: int(counts.get(g.casefold(), 0)) for g in cfg.GENRES}
     summary["unlisted_languages"] = int(base["Language_Count"].eq(0).sum())
     summary["early_access_tag_only"] = int(sum("early access" in t and "early access" not in g
                                                for g, t in zip(df["genres"], df["tags"])))
     base["Game_Age"] = cfg.REFERENCE_YEAR - df["date"].dt.year
     for col in base.columns.difference(["Price"]):
         base[col] = base[col].astype(int)
+    return base, langs
+
+
+def build_dataset(df, summary):
+    base, langs = build_features(df, summary)
     clean = df[["AppID", "Name"]].copy()
     clean["Release_Date"] = df["date"].dt.strftime("%Y-%m-%d")
     clean = clean.join(cfg.make_extended_features(base))

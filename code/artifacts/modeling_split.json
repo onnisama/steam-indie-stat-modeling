@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "dataset_sha256": "efc45c356bfb145417da2f1f81d613b5fc0132878c413fd4ff5e253f89ef4695",
+  "split_id": "cf5760c8dc15f3dbccd54f9d4da484cef943e4457d1c4069ab8339a654c6024e",
+  "random_state": 42,
+  "test_size": 0.2,
+  "stratify_by": "Is_Hit",
+  "feature_columns": {
+    "base": [
+      "Price",
+      "Has_Chinese",
+      "Language_Count",
+      "Is_Early_Access",
+      "Has_Multiplayer",
+      "Has_Controller",
+      "Has_Achievements",
+      "Cross_Platform",
+      "Genre_Adventure",
+      "Genre_Casual",
+      "Genre_Action",
+      "Genre_Simulation",
+      "Genre_RPG",
+      "Genre_Strategy",
+      "Game_Age"
+    ],
+    "extended": [
+      "Price",
+      "Has_Chinese",
+      "Language_Count",
+      "Is_Early_Access",
+      "Has_Multiplayer",
+      "Has_Controller",
+      "Has_Achievements",
+      "Cross_Platform",
+      "Genre_Adventure",
+      "Genre_Casual",
+      "Genre_Action",
+      "Genre_Simulation",
+      "Genre_RPG",
+      "Genre_Strategy",
+      "Game_Age",
+      "Price_Sq",
+      "Price_x_Multiplayer"
+    ]
+  },
+  "targets": {
+    "regression": "Log_Reviews",
+    "classification": "Is_Hit"
+  },
+  "partitions": {
+    "train": {
+      "row_count": 22720,
+      "class_counts": {
+        "0": 20490,
+        "1": 2230
+      }
+    },
+    "test": {
+      "row_count": 5680,
+      "class_counts": {
+        "0": 5122,
+        "1": 558
+      }
+    }
+  }
+}

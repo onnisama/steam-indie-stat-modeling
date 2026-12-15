@@ -5,3 +5,5 @@ __pycache__/
 .venv/
 assignment_requirements.pdf
 .part1-*/
+/code/artifacts/.training-*/
+/code/artifacts/models/candidates/
