@@ -1,4 +1,6 @@
 """无文件读写、无 Streamlit 依赖。每个 plot 函数返回 Plotly Figure 与中文结论。"""
+from html import escape
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -6,7 +8,7 @@ from plotly.subplots import make_subplots
 from scipy import integrate, special, stats
 from statsmodels.stats.proportion import proportion_confint
 
-from config import FEATURE_COLS_BASE, GENRE_COLS, TARGET_CLF, TARGET_REG
+from config import FEATURE_COLS_BASE, GENRE_COLS, TARGET_CLF, TARGET_REG, HIT_POSITIVE_RATIO, MIN_REVIEWS
 
 TEAL, BLUE, ORANGE = "#08766f", "#38598c", "#bc612c"
 LABELS = dict(zip(GENRE_COLS, ["冒险", "休闲", "动作", "模拟", "角色扮演", "策略"]))
@@ -214,6 +216,76 @@ def plot_cleaning_funnel(summary):
                    f"从 {stages[0]['remaining']:,} 条保留 {stages[-1]['remaining']:,} 款，"
                    f"占 {stages[-1]['remaining']/stages[0]['remaining']:.2%}。"
                    f"“{largest['stage']}”这一步剔除最多，共 {largest['removed']:,} 条。")
+
+
+def plot_review_quadrants(df, review_threshold=500, ratio_threshold=HIT_POSITIVE_RATIO):
+    """按累计评论规模和口碑划分全部纳入样本，阈值归入高组。"""
+    n = len(df)
+    if (not n or not df.Positive_Ratio.between(0, 1).all()
+            or not df.Total_Reviews.ge(MIN_REVIEWS).all() or not np.isfinite(df.Total_Reviews).all()):
+        raise ValueError("请使用符合纳入条件的非空样本")
+    good = df.Positive_Ratio >= ratio_threshold
+    popular = df.Total_Reviews >= review_threshold
+    if TARGET_CLF in df and not df[TARGET_CLF].eq((good & popular).astype(int)).all():
+        raise ValueError("四象限阈值与 Is_Hit 标签不一致")
+    groups = [
+        ("叫好不叫座", good & ~popular, ORANGE),
+        ("叫好又叫座", good & popular, TEAL),
+        ("两项均未达标", ~good & ~popular, "#8394aa"),
+        ("叫座不叫好", ~good & popular, BLUE),
+    ]
+    fig = go.Figure()
+    counts = {}
+    for name, mask, color in groups:
+        subset = df.loc[mask]
+        counts[name] = len(subset)
+        fig.add_trace(go.Scattergl(
+            x=subset.Total_Reviews, y=subset.Positive_Ratio, mode="markers",
+            marker=dict(size=5, color=color, opacity=.42),
+            name=f"{name} · {len(subset):,} 款 ({len(subset)/n:.2%})",
+            text=subset.get("Name"),
+            hovertemplate=("%{text}<br>" if "Name" in df else "") +
+                          "累计评论 %{x:,} 条<br>好评率 %{y:.2%}<extra>" + name + "</extra>"))
+    # 隐藏图例组时仍保持原始坐标范围和全样本分母。
+    upper = max(df.Total_Reviews.max(), review_threshold * 2)
+    fig.update_xaxes(type="log", title="累计评论量（条，对数刻度）",
+                     range=[np.log10(MIN_REVIEWS)-.06, np.log10(upper)+.06],
+                     tickvals=[MIN_REVIEWS, 100, review_threshold, 2000, 10000, 100000, 1000000], tickformat=",")
+    fig.update_yaxes(title="好评率", range=[-.02, 1.03], dtick=.2, tickformat=".0%")
+    fig.add_vline(x=review_threshold, line_color="#304459", line_dash="dash")
+    fig.add_hline(y=ratio_threshold, line_color="#304459", line_dash="dash")
+    fig.update_layout(legend=dict(orientation="h", y=-.21, x=0, itemsizing="constant",
+                                  entrywidth=.48, entrywidthmode="fraction"))
+    count = counts["叫好不叫座"]
+    conclusion = (f"纳入的 {n:,} 款游戏中，{count:,} 款（{count/n:.2%}）好评率达到 {ratio_threshold:.0%}，"
+                  f"累计评论却不足 {review_threshold:,} 条。")
+    note = (f"已筛除评论不足 {MIN_REVIEWS} 条的游戏。各占比均以全部纳入游戏为分母。"
+            "「叫座」仅以评论规模衡量，不能直接代表销量或收入。")
+    meta = dict(n=n, counts=counts, shares={k: v/n for k, v in counts.items()},
+                review_threshold=review_threshold, ratio_threshold=ratio_threshold, note=note)
+    return _finish(fig, f"叫好不叫座？  ·  {ratio_threshold:.0%} 好评率 × {review_threshold:,} 条评论",
+                   meta, conclusion, height=485)
+
+
+def opening_html(figure, conclusion):
+    """内嵌 Plotly，答辩现场可离线打开。"""
+    meta = figure.layout.meta
+    slide = go.Figure(figure)
+    slide.update_layout(title=None, margin_t=12)
+    chart = slide.to_html(full_html=False, include_plotlyjs=True, config={"displaylogo": False})
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Steam 独立游戏 · 叫好不叫座？</title>
+    <style>
+    body{{max-width:1120px;margin:3vh auto;padding:0 4vw;color:#20364a;font:17px/1.6 "Microsoft YaHei",sans-serif}}
+    header{{color:#08766f;font-weight:bold;border-top:5px solid;padding-top:14px}}
+    h1{{font-size:clamp(28px,4vw,50px);line-height:1.3;margin:18px 0 8px}}
+    strong{{color:#bc612c}} p{{margin:0 0 18px;font-size:20px}}
+    footer{{font-size:15px;color:#526479;border-top:1px solid #cbd8dd;padding-top:12px}}
+    </style></head><body>
+    <header>Steam 付费独立游戏　 /　 2018–2025 年发行　 /　 快照价不超过 60 美元</header>
+    <h1><strong>{meta['shares']['叫好不叫座']:.2%}</strong> 的游戏「叫好不叫座」</h1>
+    <p>{escape(conclusion)}</p>{chart}<footer>{escape(meta['note'])}</footer></body></html>"""
 
 
 def analysis_summary(df, prep):
