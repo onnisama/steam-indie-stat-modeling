@@ -137,6 +137,9 @@ def main():
             show_quality(*read_results())
         elif page == PAGES[2]:
             evaluation()
+        elif page == PAGES[3]:
+            from effects import show_effects
+            show_effects(ART)
         else:
             st.info("此页仅保留导航入口，功能尚未接入。")
     except (OSError, ValueError, KeyError) as exc:
