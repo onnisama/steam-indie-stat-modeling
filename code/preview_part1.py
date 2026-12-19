@@ -1,4 +1,4 @@
-"""成员 1 独立预览；六个图表函数也可独立导入最终系统。"""
+"""数据探索、质量校验及独立预览入口。"""
 import json
 
 import pandas as pd
@@ -52,6 +52,13 @@ def show_explore(df, prep):
     middle.metric("评论数中位数", f"{df['Total_Reviews'].median():,.0f} 条", border=True)
     right.metric("破圈率", f"{df[cfg.TARGET_CLF].mean():.2%}", border=True)
     label = prep["label"]
+    fig, conclusion = eda.plot_review_quadrants(
+        df, label["review_threshold"], label["positive_ratio_threshold"])
+    chart((fig, conclusion))
+    st.caption(fig.layout.meta["note"])
+    st.download_button("下载答辩开场图（离线 HTML）", lambda: eda.opening_html(fig, conclusion),
+                       file_name="steam-quadrants.html", mime="text/html", on_click="ignore")
+    st.divider()
     st.caption(f"破圈定义为累计评论 ≥ {label['review_threshold']} 条且好评占比 ≥ "
                f"{label['positive_ratio_threshold']:.0%}。价格、语言、功能和标签来自商店快照。"
                f"发行年限按 {prep['reference_year']} 减发行年份计算。")

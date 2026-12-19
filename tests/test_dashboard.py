@@ -33,11 +33,11 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual([m.value for m in self.app.metric],
                          [f"{len(df):,} 款", f"{df.Total_Reviews.median():,.0f} 条", f"{df.Is_Hit.mean():.2%}"])
         summary = read_json("eda_summary.json")
-        for page, charts in [("数据探索", 4), ("质量校验", 2)]:
+        for page, charts, published in [("数据探索", 5, 4), ("质量校验", 2, 2)]:
             self.navigate(page)
             self.assertEqual(len(self.app.get("plotly_chart")), charts)
             conclusions = [m.value for m in self.app.main.markdown]
-            self.assertEqual(sum(item["conclusion"] in conclusions for item in summary.values()), charts)
+            self.assertEqual(sum(item["conclusion"] in conclusions for item in summary.values()), published)
         prep = read_json("preprocessing_summary.json")
         self.assertEqual(self.app.dataframe[0].value.to_dict("records"), prep["header"]["preview"])
         pd.testing.assert_frame_equal(self.app.dataframe[1].value, pd.read_csv(ART / "vif_table.csv"))
