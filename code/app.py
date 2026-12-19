@@ -141,7 +141,8 @@ def main():
             from effects import show_effects
             show_effects(ART)
         else:
-            st.info("此页仅保留导航入口，功能尚未接入。")
+            from simulator import show_simulator
+            show_simulator(ART)
     except (OSError, ValueError, KeyError) as exc:
         script = "01_data_prep" if page in PAGES[:2] else "02_modeling"
         st.error(f"产物缺失或不匹配：{exc}。请在项目根目录运行 python code/{script}.py")
