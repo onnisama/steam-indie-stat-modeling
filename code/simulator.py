@@ -6,6 +6,7 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 import config as cfg
+import ui
 from eda_module import BLUE, LABELS, ORANGE, TEAL
 from model_io import load_model, predict
 from price_support import (MIN_SUPPORT, add_intervals, candidates, counts_at,
@@ -32,7 +33,7 @@ def inputs():
                        cfg.REFERENCE_YEAR - cfg.RELEASE_YEARS[0], 3)
     chinese = left.selectbox("中文支持", list(CHINESE))
     count = right.number_input("商店列出的语言总数（含中文）", 0, MAX_LANGUAGES, 5)
-    st.caption("简体和繁体各计一种，任一出现即记 Has_Chinese = 1。语言总数为 0 表示商店未列语言。")
+    st.caption("简繁各计一种，任一出现即视为列有中文；语言总数 0 表示商店未列语言。")
     genres = st.multiselect("题材（可多选，留空表示六类均未列出）", cfg.GENRE_COLS,
                             default=["Genre_Action"], format_func=LABELS.get)
     base = dict(Price=round(price, 2), Game_Age=age, Has_Chinese=int(CHINESE[chinese] > 0),
@@ -41,7 +42,7 @@ def inputs():
     for col, (key, label) in zip(st.columns(len(FEATURES)), FEATURES.items()):
         base[key] = int(col.toggle(label, value=key == "Has_Achievements"))
     if count < CHINESE[chinese]:
-        st.warning(f"选择「{chinese}」时，语言总数至少为 {CHINESE[chinese]}。请调整后再查看预测。")
+        st.warning(f"选择「{chinese}」时，语言总数至少为 {CHINESE[chinese]}；请先调整。")
         st.stop()
     return {name: base[name] for name in cfg.FEATURE_COLS_BASE}
 
@@ -74,15 +75,14 @@ def outcomes(current, threshold):
     middle.metric("破圈概率", f"{p:.2%}", border=True)
     right.metric("销量情景（份）", f"{reviews*20:,.0f} – {reviews*55:,.0f}", border=True)
     level, style = risk(p, threshold)
-    getattr(st, style)(f"**未破圈风险 · {level}**　破圈概率低于 {threshold:.2%} 为高，"
-                       "达到该值但低于 50% 为中，达到 50% 为低。")
+    getattr(st, style)(f"**未破圈风险 · {level}**　分界：{threshold:.2%} 与 50%。")
     if reviews < cfg.MIN_REVIEWS:
-        st.warning("典型评论量低于样本纳入门槛。模型输出未设下限，请谨慎解读该组合。")
-    st.caption("扩展 OLS 的对数预测取指数得到典型评论量。Logit 按自然比例拟合，概率未做后校准。"
-               "风险分档借用训练集五折折外 Youden J 阈值与 50% 分界，仅供演示。")
-    st.caption("Boxleiter 销量情景按每条评论 20–55 份换算，借用 "
-               "[GameDiscoverCo 的 2021 年示例](https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity)。"
-               "倍率随年份和热度变化，此范围并非统计置信区间。")
+        st.warning("典型评论量低于 10 条纳入门槛，该组合处于模型外推区。")
+    st.caption("典型评论量 = exp(扩展 OLS 对数预测)。Logit 输出未做后校准；"
+               "风险分档取训练集五折折外 Youden J 阈值与 50%。")
+    st.caption("销量情景按每条评论 20–55 份换算（[GameDiscoverCo 示例]"
+               "(https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity)）。"
+               "倍率随年份与热度变化，仅作情景换算。")
 
 
 def curves(result, price, best, counts=None):
@@ -125,11 +125,11 @@ def curves(result, price, best, counts=None):
 
 def show_scan(result, base, counts):
     price = base["Price"]
-    st.caption(f"观察年限 {base['Game_Age']} 年 · 每 5 美元一档，左开右闭。每档至少 {MIN_SUPPORT} 款才参与推荐。"
-               "橙色底纹表示样本稀疏，橙圈为当前价，绿菱形为所选目标的候选价。")
+    st.caption(f"观察年限 {base['Game_Age']} 年 · 每 $5 一档（左开右闭）· 每档 ≥ {MIN_SUPPORT} 款才进入候选。"
+               "橙色底纹为稀疏档；橙圈为当前价，绿菱形为候选价。支持度按全部 28,400 款样本统计。")
     n = counts.loc[price]
     if n < MIN_SUPPORT:
-        st.warning(f"当前价 {price:.2f} 美元所在档仅 {n} 款，样本稀疏。该档已排除，曲线仅供参考。")
+        st.warning(f"当前价 ${price:.2f} 所在档仅 {n} 款，该档已排除，曲线仅供参考。")
     options = candidates(result, counts)
     best = None
     if options:
@@ -144,21 +144,23 @@ def show_scan(result, base, counts):
                           else f"破圈概率 {row.probability:.2%}")
                 st.caption(f"{detail} · 同档 {counts.loc[p]:,} 款")
     else:
-        st.info("所有价格档的同类样本都不足，暂无推荐。")
+        st.info("暂无推荐：所有价格档的同类样本都不足。")
     left, right = st.columns([2, 1])
-    left.plotly_chart(curves(result, price, best, counts), theme=None, config={"displaylogo": False})
+    left.plotly_chart(ui.style_figure(curves(result, price, best, counts)), theme=None,
+                      config={"displaylogo": False})
     right.write(f"当前价 **{price:.2f} 美元** · 同档 **{n:,} 款**")
     right.dataframe(pd.DataFrame({
         "美元": counts.index.astype(str), "款数": counts.values,
         "状态": np.where(counts.values >= MIN_SUPPORT, "可选", "稀疏"),
     }), hide_index=True, height=395)
-    st.caption("固定其他输入，在 1–50 美元内按 0.01 美元扫描，并列取低价。"
-               f"{MIN_SUPPORT} 款是展示门槛，样本数按整档计算。候选价仅代表可选范围内的模型最大值，不能推断利润最优。")
+    st.caption("固定其他输入，在 $1–50 内按 $0.01 扫描，并列取低价。"
+               f"{MIN_SUPPORT} 款为展示门槛，样本数按整档统计；候选价是支持范围内的模型最大值，不含成本与利润。")
 
 
 def show_simulator(folder):
-    st.caption("仅适用于 2018–2025 年发行、快照价不超过 60 美元且累计评论至少 10 条的付费独立游戏。"
-               "模型估计的是快照条件下的累计表现，无法推断所有新游的首发结果。")
+    st.caption("适用：2018–2025 年发行、快照价 ≤ $60、累计评论 ≥ 10 条的付费独立游戏。"
+               "预测描述快照时点的累计表现。")
+    ui.section("01 · 发行情景")
     base = inputs()
     path = cfg.ROOT / cfg.CLEAN_DATA_PATH
     if not path.is_file():
@@ -166,13 +168,13 @@ def show_simulator(folder):
         st.stop()
     result, threshold = scan(folder, base)
     price = base["Price"]
+    ui.section("02 · 预测结果")
     outcomes(result.loc[price], threshold)
-    st.divider()
-    st.subheader("价格扫描")
+    ui.section("03 · 价格扫描")
     genres = [key for key in cfg.GENRE_COLS if base[key]]
     narrow = st.checkbox("同年限样本还需包含全部已选题材", disabled=not genres)
     df = history(path, path.stat().st_mtime_ns)
     counts = support_counts(df, base["Game_Age"], genres if narrow else ())
     show_scan(result, base, counts)
-    st.divider()
+    ui.section("04 · 发行方案对比")
     show_comparison(result, counts)

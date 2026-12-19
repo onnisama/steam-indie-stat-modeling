@@ -53,7 +53,6 @@ def add_intervals(result, scenarios, folder, logit, reg, clf):
 
 
 def show_comparison(result, counts):
-    st.subheader("发行方案对比")
     st.caption("保持题材、语言、功能及观察年限不变，仅调整价格。两组预测均来自上方曲线。")
     pair = result.loc[PAIR]
     for col, (price, row) in zip(st.columns(2), pair.iterrows()):
@@ -68,6 +67,5 @@ def show_comparison(result, counts):
     delta = pair.iloc[1] - pair.iloc[0]
     st.info(f"14.99 相对 9.99 美元　·　典型评论量 **{delta.typical_reviews:+,.1f} 条**　·　"
             f"破圈概率 **{100 * delta.probability:+.2f} 个百分点**")
-    st.caption("逐点 95% 置信区间分别由扩展 OLS 的 HC3 协方差和 Logit 的参数协方差计算，"
-               "反映各方案条件估计的不确定性，不代表单款游戏的实际表现范围或两方案差值区间。"
-               "商店快照中的价格关联无法证明提价会带来更多评论。")
+    st.caption("逐点 95% CI：扩展 OLS 用 HC3 协方差，Logit 用参数协方差；区间不构成两方案差值区间。"
+               "快照价格关联不是提价因果效应。")

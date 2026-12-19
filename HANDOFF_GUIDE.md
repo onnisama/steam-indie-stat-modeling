@@ -1,4 +1,4 @@
-# 成员 B / C 交接指南
+# 数据与建模接口指南
 
 ## 先确认拿到同一版数据
 
@@ -39,7 +39,7 @@
 
 **报告、参数页与模拟器共用口径。** 这是基于 Steam 商店快照、面向累计评论至少 10 条的付费独立游戏的条件性分析。方案差异反映模型关联，因果效果和真实首发时点的预测能力需要历史特征及固定观察窗口的结果另行验证。价格、语言、成就、分类、标签和平台都采用快照取值。
 
-## 成员 B · 相同样本上做双任务
+## 相同样本上的双任务
 
 模型脚本从 `modeling_data` 读取共用切分。入口按数值 AppID 排序，按 `Is_Hit` 分层，使用 `config.py` 的白名单构造特征矩阵。基础和扩展输入、两个目标均以 AppID 为索引。
 
@@ -75,9 +75,9 @@ for name in ("ols_extended", "logit"):
 
 `log_reviews` 的尺度是自然对数，`typical_reviews` 是直接取指数的典型评论量。估计原尺度条件均值需要处理回变换偏差。`probability` 是在商店快照中累计评论至少 10 条的付费独立游戏的条件破圈概率。`is_hit` 按训练侧五折样本外预测选出的 Youden J 阈值产生。允许传入多行 DataFrame 来比较方案。加载 Joblib 时使用本项目发布或由本地可信代码生成的文件。
 
-## 成员 C · 复用两页图表
+## 复用 EDA 图表
 
-在 `code/app.py` 中可以直接复制下段。六个函数接收完整清洗表或预处理摘要，返回 `(fig, conclusion_text)`。图和结论来自同一次运算，列名及顺序取自配置。`preview_part1.py` 中还包含原始前五行、价格清洗摘要与 VIF 表的渲染示例。
+`code/app.py` 已接入五页系统，`code/preview_part1.py` 保留双 Tab 预览。下面的最小示例可直接复用。图表函数接收完整清洗表或预处理摘要，返回 `(fig, conclusion_text)`；图和结论来自同一次运算，列名及顺序取自配置。
 
 ```python
 import json
@@ -89,7 +89,7 @@ from config import ROOT, CLEAN_DATA_PATH, ARTIFACTS_DIR, FEATURE_COLS_BASE
 df = pd.read_csv(ROOT / CLEAN_DATA_PATH, keep_default_na=False)
 folder = ROOT / ARTIFACTS_DIR
 prep = json.loads((folder / "preprocessing_summary.json").read_text(encoding="utf-8"))
-tab1, tab2 = st.tabs(["📊 数据全景与可视化探索", "🧹 数据预处理与质量校验"])
+tab1, tab2 = st.tabs(["数据全景与可视化探索", "数据预处理与质量校验"])
 
 def draw(pair):
     fig, conclusion = pair
@@ -126,4 +126,4 @@ matrix = make_extended_features(base).loc[:, model_columns]
 - `model_evaluation_index.json` 列出指标、系数、VIF、Q-Q、ROC、混淆矩阵、阈值、校准和敏感性分析入口。`classification_thresholds.csv` 每行是一个模型和阈值策略，混淆矩阵字段为 `tn`、`fp`、`fn`、`tp`。`regression_price_effects.csv` 的价格单位是美元，对数差可按 `100 × (exp(差) − 1)` 转为典型评论量百分比。
 - `sensitivity_metrics.json` 同列两个样本口径的分母、基准率与保留集指标。`sensitivity_coefficients.csv`、`sensitivity_pr.csv` 和 `sensitivity_calibration.csv` 可用于报告和评估页。默认 Logit 仍使用累计评论至少 10 条的主口径。
 
-团队正式提交后，由成员 1 汇总真实提交记录与协作截图。当前本地交付的核验依据是数据指纹、脚本及统计产物。
+最终报告、答辩 PPT、视频与 Canvas 提交包见 `deliverables/`；提交前用 `python -m unittest discover -s tests -v` 复跑 23 项测试。

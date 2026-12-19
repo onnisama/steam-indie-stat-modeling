@@ -33,7 +33,7 @@ def load_model(folder, name):
     entry = index["models"][name]
     path = folder / entry["file"]
     if not path.is_file() and not entry["bundled"]:
-        raise FileNotFoundError(f"候选模型尚未生成：{name}。请运行 code/02_modeling.py。")
+        raise FileNotFoundError(f"缺少候选模型：{name}。请运行 code/02_modeling.py。")
     if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
         raise ValueError(f"模型文件与索引不匹配：{name}")
     return joblib.load(path), entry

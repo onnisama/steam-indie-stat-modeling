@@ -259,8 +259,8 @@ def plot_review_quadrants(df, review_threshold=500, ratio_threshold=HIT_POSITIVE
     count = counts["叫好不叫座"]
     conclusion = (f"纳入的 {n:,} 款游戏中，{count:,} 款（{count/n:.2%}）好评率达到 {ratio_threshold:.0%}，"
                   f"累计评论却不足 {review_threshold:,} 条。")
-    note = (f"已筛除评论不足 {MIN_REVIEWS} 条的游戏。各占比均以全部纳入游戏为分母。"
-            "「叫座」仅以评论规模衡量，不能直接代表销量或收入。")
+    note = (f"已剔除评论不足 {MIN_REVIEWS} 条的游戏；占比以全部纳入游戏为分母。"
+            "「叫座」仅指评论规模，不等同于销量或收入。")
     meta = dict(n=n, counts=counts, shares={k: v/n for k, v in counts.items()},
                 review_threshold=review_threshold, ratio_threshold=ratio_threshold, note=note)
     return _finish(fig, f"叫好不叫座？  ·  {ratio_threshold:.0%} 好评率 × {review_threshold:,} 条评论",
@@ -289,12 +289,13 @@ def opening_html(figure, conclusion):
 
 
 def analysis_summary(df, prep):
-    """调用六个公开入口，提取图上的精确统计量与原文结论。"""
+    """调用公开图表入口，提取图上的精确统计量与原文结论。"""
     result = {}
     for func, args in [
         (plot_log_transform_comparison, (df,)), (plot_price_vs_reviews, (df,)),
         (plot_chinese_impact, (df,)), (plot_genre_landscape, (df,)),
         (plot_feature_heatmap, (df, FEATURE_COLS_BASE)), (plot_cleaning_funnel, (prep,)),
+        (plot_review_quadrants, (df,)),
     ]:
         fig, conclusion = func(*args)
         result[func.__name__] = dict(statistics=fig.layout.meta, conclusion=conclusion)

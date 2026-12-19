@@ -1,0 +1,6 @@
+python-docx==1.2.0
+python-pptx==1.0.2
+Pillow>=12.3.0
+playwright==1.66.1
+kaleido==1.5.2
+PyMuPDF==2.3

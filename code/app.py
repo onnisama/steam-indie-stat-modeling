@@ -6,6 +6,7 @@ import plotly.express as px
 import streamlit as st
 
 import config as cfg
+import ui
 from eda_module import BLUE, ORANGE, TEAL
 from preview_part1 import read_results, show_explore, show_quality
 
@@ -27,7 +28,7 @@ def read_json(name):
 
 def plot(fig):
     fig.update_layout(template="plotly_white", margin=dict(l=30, r=30, t=55, b=40))
-    st.plotly_chart(fig, theme=None, config={"displaylogo": False})
+    st.plotly_chart(ui.style_figure(fig), theme=None, config={"displaylogo": False})
 
 
 def regression(metrics):
@@ -41,7 +42,7 @@ def regression(metrics):
     st.dataframe(table, hide_index=True, width="stretch", placeholder="—")
     best = table.loc[table["测试 RMSE"].idxmin()]
     st.write(f"**{best['模型']}** 的测试 RMSE 最低（{best['测试 RMSE']:.3f}）。"
-             "误差以累计评论量的自然对数计，表中「—」表示未报告该指标。")
+             "误差以累计评论量的自然对数计；表中「—」为未报告。")
     ols = st.selectbox("残差诊断", ["ols_extended", "ols_base"], format_func=MODELS.get)
     bp = metrics[ols]["breusch_pagan"]
     p_value = "< 0.001" if bp["lm_p"] < .001 else f"= {bp['lm_p']:.3f}"
@@ -63,8 +64,8 @@ def classification(metrics, test_n):
          "测试 Brier": m["brier"], "训练 AIC": m.get("aic_train"), "训练 BIC": m.get("bic_train")}
         for name, m in metrics["models"].items()
     ]), hide_index=True, width="stretch", placeholder="—")
-    st.caption("ROC-AUC 和平均精确率 AP 越高越好，Brier 越低越好。加权分数未经概率校准。"
-               "点击图例隐藏曲线，双击单独查看。")
+    st.caption("ROC-AUC 与 AP 越高越好，Brier 越低越好；加权模型输出的是未校准分数。"
+               "点击图例可隐藏曲线，双击单独查看。")
     roc = pd.read_csv(ART / "classification_roc.csv")
     roc["模型"] = roc.model.map(MODELS)
     curve = px.line(roc, x="fpr", y="tpr", color="模型", hover_data=["score_threshold"],
@@ -98,6 +99,9 @@ def classification(metrics, test_n):
 
 def evaluation():
     split = read_json("modeling_split.json")
+    index = read_json("model_index.json")
+    if index["split_id"] != split["split_id"] or index["dataset_sha256"] != split["dataset_sha256"]:
+        raise ValueError("模型索引与当前数据切分不一致")
     if read_json("model_evaluation_index.json")["split_id"] != split["split_id"]:
         raise ValueError("评估结果与数据切分版本不一致")
     parts = split["partitions"]
@@ -108,28 +112,20 @@ def evaluation():
     left.metric("训练集", f"{parts['train']['row_count']:,} 款", border=True)
     middle.metric("保留测试集", f"{n:,} 款", border=True)
     right.metric("测试集破圈率", f"{clf['test_positive_rate']:.2%}", border=True)
-    st.caption("两个任务按破圈标签分层，共用同一切分。训练侧用于拟合和选阈值，保留测试集用于最终评估。")
+    st.caption("两个任务共用同一份按破圈标签分层的 80/20 切分；阈值只在训练侧选择。")
+    ui.section("01 · 回归 / REVIEWS")
     regression(reg)
-    st.divider()
+    ui.section("02 · 分类 / BREAKOUT")
     classification(clf, n)
 
 
 def main():
-    st.set_page_config(page_title="Steam 独立游戏发行研究", layout="wide")
-    st.html("""<style>
-        .stMainBlockContainer {padding-top: 4rem; max-width: 1260px}
-        [data-testid="stMetric"] {border-top: 3px solid #08766f}
-        [data-testid="stMetricValue"] {line-height: 1.4}
-        [data-testid="stSidebar"] [role="radiogroup"] {gap: 1rem}
-    </style>""")
-    st.sidebar.subheader("Steam 独立游戏")
-    page = st.sidebar.radio("发行研究", PAGES)
-    st.sidebar.divider()
-    st.sidebar.caption("研究范围")
-    st.sidebar.markdown("2018–2025 年发行的付费独立游戏，商店快照价不超过 60 美元，累计评论至少 10 条。")
-    st.sidebar.caption("破圈标准")
-    st.sidebar.markdown("累计评论 ≥ 500 条，且好评率 ≥ 80%。")
-    st.title(page)
+    st.set_page_config(page_title="Steam 独立游戏发行研究", page_icon="◈", layout="wide")
+    ui.inject_theme()
+    ui.sidebar_brand()
+    page = st.sidebar.radio("发行研究", PAGES, label_visibility="collapsed")
+    ui.sidebar_stats()
+    ui.hero(page)
     try:
         if page == PAGES[0]:
             show_explore(*read_results()[:2])
@@ -144,8 +140,9 @@ def main():
             from simulator import show_simulator
             show_simulator(ART)
     except (OSError, ValueError, KeyError) as exc:
-        script = "01_data_prep" if page in PAGES[:2] else "02_modeling"
-        st.error(f"产物缺失或不匹配：{exc}。请在项目根目录运行 python code/{script}.py")
+        st.error(f"无法读取产物：{exc}。请在项目根目录依次运行 "
+                 "python code/01_data_prep.py 和 python code/02_modeling.py。")
+    ui.footer()
 
 
 if __name__ == "__main__":

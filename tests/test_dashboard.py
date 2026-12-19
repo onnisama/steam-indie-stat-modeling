@@ -25,7 +25,7 @@ class DashboardTest(unittest.TestCase):
     def navigate(self, name):
         self.app.sidebar.radio[0].set_value(name).run()
         self.assertFalse(self.app.exception)
-        self.assertEqual(self.app.title[0].value, name)
+        self.assertTrue(any(f"<h1>{name}</h1>" in item.value for item in self.app.html))
 
     def test_eda_and_quality(self):
         self.assertEqual(len(self.app.sidebar.radio[0].options), 5)
@@ -33,7 +33,7 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual([m.value for m in self.app.metric],
                          [f"{len(df):,} 款", f"{df.Total_Reviews.median():,.0f} 条", f"{df.Is_Hit.mean():.2%}"])
         summary = read_json("eda_summary.json")
-        for page, charts, published in [("数据探索", 5, 4), ("质量校验", 2, 2)]:
+        for page, charts, published in [("数据探索", 5, 5), ("质量校验", 2, 2)]:
             self.navigate(page)
             self.assertEqual(len(self.app.get("plotly_chart")), charts)
             conclusions = [m.value for m in self.app.main.markdown]
@@ -66,3 +66,10 @@ class DashboardTest(unittest.TestCase):
         with patch("preview_part1.cfg.CLEAN_DATA_PATH", "missing.csv"):
             self.navigate("质量校验")
             self.assertIn("python code/01_data_prep.py", self.app.error[0].value)
+
+    def test_preview_page(self):
+        app = AppTest.from_file(str(CODE / "preview_part1.py"), default_timeout=90).run()
+        self.assertFalse(app.exception or app.error)
+        self.assertEqual(len(app.tabs), 2)
+        self.assertEqual(len(app.get("plotly_chart")), 7)
+        self.assertEqual(len(app.get("download_button")), 1)
