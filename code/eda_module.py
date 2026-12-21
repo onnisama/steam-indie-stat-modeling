@@ -78,7 +78,7 @@ def plot_price_vs_reviews(df):
     metrics = dict(bins=bins, spearman_rho=rho, p=p)
     return _finish(fig, "不同价格区间的平均评论热度", metrics,
                    f"{best['interval']} 美元组均值最高，为 {best['mean']:.3f}（{best['n']:,} 款）。"
-                   f"逐款价格与热度的 Spearman ρ = {rho:.3f}（双侧 p = {p}）。分箱比较无法识别最优售价。")
+                   f"逐款价格与热度的 Spearman ρ = {rho:.3f}（双侧 p = {p}）。")
 
 
 def _student_logp(t, dof, scipy_p):
@@ -138,7 +138,7 @@ def plot_chinese_impact(df):
                    f"支持组与未列组的对数评论数中位数分别为 {metrics['median_with']:.3f} 和 "
                    f"{metrics['median_without']:.3f}，差值为 {metrics['median_difference']:+.3f}。"
                    f"双侧 Mann–Whitney U 检验 p = {metrics['mann_whitney_p']}，"
-                   f"Welch 均值检验 p = {metrics['welch_p']}。两组比较未调整预算、题材和发行年限。")
+                   f"Welch 均值检验 p = {metrics['welch_p']}。")
 
 
 def plot_genre_landscape(df):
@@ -174,7 +174,7 @@ def plot_genre_landscape(df):
     return _finish(fig, "六类题材的规模、热度与破圈率", dict(genres=rows),
                    f"{x[0]}收录最多（{rows[0]['n']:,} 款），{hot['genre']}的平均对数评论数最高"
                    f"（{hot['mean']:.3f}），{hit['genre']}的破圈率最高（{hit['hits']:,}/{hit['n']:,}"
-                   f" = {hit['rate']:.2%}）。误差线为 Wilson 95% 区间；同一款游戏可计入多个题材。")
+                   f" = {hit['rate']:.2%}）。误差线：Wilson 95% 区间；题材可重叠。")
 
 
 def plot_feature_heatmap(df, cols):
@@ -199,8 +199,8 @@ def plot_feature_heatmap(df, cols):
     a, b = strongest[TARGET_REG], strongest[TARGET_CLF]
     return _finish(fig, "发售方案与两个结果指标的 Pearson 相关", dict(strongest=strongest, matrix=corr.to_dict()),
                    f"所选特征中，与对数评论数、破圈标签绝对相关最强的分别为{LABELS.get(a['feature'], a['feature'])}"
-                   f"（r = {a['r']:.3f}）和{LABELS.get(b['feature'], b['feature'])}（r = {b['r']:.3f}）。"
-                   "两个目标共享评论数信息，彼此的相关性含有定义上的联系。", height=620)
+                   f"（r = {a['r']:.3f}）和{LABELS.get(b['feature'], b['feature'])}（r = {b['r']:.3f}）。",
+                   height=620)
 
 
 def plot_cleaning_funnel(summary):
@@ -259,8 +259,8 @@ def plot_review_quadrants(df, review_threshold=500, ratio_threshold=HIT_POSITIVE
     count = counts["叫好不叫座"]
     conclusion = (f"纳入的 {n:,} 款游戏中，{count:,} 款（{count/n:.2%}）好评率达到 {ratio_threshold:.0%}，"
                   f"累计评论却不足 {review_threshold:,} 条。")
-    note = (f"已剔除评论不足 {MIN_REVIEWS} 条的游戏；占比以全部纳入游戏为分母。"
-            "「叫座」仅指评论规模，不等同于销量或收入。")
+    note = (f"已剔除评论不足 {MIN_REVIEWS} 条的游戏；占比分母为全部纳入游戏。"
+            "「叫座」指评论规模，不等同于销量或收入。")
     meta = dict(n=n, counts=counts, shares={k: v/n for k, v in counts.items()},
                 review_threshold=review_threshold, ratio_threshold=ratio_threshold, note=note)
     return _finish(fig, f"叫好不叫座？  ·  {ratio_threshold:.0%} 好评率 × {review_threshold:,} 条评论",

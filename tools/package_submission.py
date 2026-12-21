@@ -30,6 +30,8 @@ def iter_files():
         for file in sorted(path.rglob("*")):
             if not file.is_file():
                 continue
+            if file.name.startswith("~$"):
+                continue
             if any(part in SKIP_PARTS for part in file.parts):
                 continue
             if file.suffix in SKIP_SUFFIXES:

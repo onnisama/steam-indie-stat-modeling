@@ -19,7 +19,7 @@ MODELS = {
     "random_forest_classifier": "随机森林", "decision_tree_balanced": "决策树（加权）",
     "random_forest_classifier_balanced": "随机森林（加权）",
 }
-STRATEGIES = {"fixed_0_5": "固定 0.5", "youden_j_oof": "训练集五折折外预测 · Youden J"}
+STRATEGIES = {"fixed_0_5": "固定 0.5", "youden_j_oof": "五折折外 · Youden J"}
 
 
 def read_json(name):
@@ -42,12 +42,12 @@ def regression(metrics):
     st.dataframe(table, hide_index=True, width="stretch", placeholder="—")
     best = table.loc[table["测试 RMSE"].idxmin()]
     st.write(f"**{best['模型']}** 的测试 RMSE 最低（{best['测试 RMSE']:.3f}）。"
-             "误差以累计评论量的自然对数计；表中「—」为未报告。")
+             "误差单位为 ln(评论数)；「—」为未报告。")
     ols = st.selectbox("残差诊断", ["ols_extended", "ols_base"], format_func=MODELS.get)
     bp = metrics[ols]["breusch_pagan"]
     p_value = "< 0.001" if bp["lm_p"] < .001 else f"= {bp['lm_p']:.3f}"
     st.caption(f"训练集 Breusch–Pagan LM = {bp['lm']:.2f}，p {p_value}。"
-               f"协方差估计为 {metrics[ols]['coefficient_covariance']}。虚线表示标准正态参考线。")
+               f"协方差：{metrics[ols]['coefficient_covariance']}。")
     qq = pd.read_csv(ART / f"{ols}_qq.csv")
     fig = px.scatter(qq, x="normal_quantile", y="studentized_residual", title=f"{MODELS[ols]} · 残差 Q-Q 图",
                      color_discrete_sequence=[TEAL], labels={"normal_quantile": "标准正态分位数",
@@ -64,8 +64,7 @@ def classification(metrics, test_n):
          "测试 Brier": m["brier"], "训练 AIC": m.get("aic_train"), "训练 BIC": m.get("bic_train")}
         for name, m in metrics["models"].items()
     ]), hide_index=True, width="stretch", placeholder="—")
-    st.caption("ROC-AUC 与 AP 越高越好，Brier 越低越好；加权模型输出的是未校准分数。"
-               "点击图例可隐藏曲线，双击单独查看。")
+    st.caption("ROC-AUC、AP 越高越好，Brier 越低越好；加权模型为未校准分数。")
     roc = pd.read_csv(ART / "classification_roc.csv")
     roc["模型"] = roc.model.map(MODELS)
     curve = px.line(roc, x="fpr", y="tpr", color="模型", hover_data=["score_threshold"],
@@ -83,7 +82,7 @@ def classification(metrics, test_n):
     row = rows.loc[strategy]
     if row.tn + row.fp + row.fn + row.tp != test_n:
         raise ValueError("混淆矩阵合计与测试样本数不符")
-    st.write(f"分数 ≥ **{row.threshold:.6f}** 判为破圈。测试集正确识别 {row.tp:,} 款破圈游戏，"
+    st.write(f"阈值 **{row.threshold:.6f}**：正确识别 {row.tp:,} 款，"
              f"漏判 {row.fn:,} 款，误报 {row.fp:,} 款。")
     for col, label, value in zip(st.columns(4), ["准确率", "精确率", "召回率", "F1"],
                                  [f"{row.accuracy:.2%}", f"{row.precision:.2%}",
@@ -112,7 +111,7 @@ def evaluation():
     left.metric("训练集", f"{parts['train']['row_count']:,} 款", border=True)
     middle.metric("保留测试集", f"{n:,} 款", border=True)
     right.metric("测试集破圈率", f"{clf['test_positive_rate']:.2%}", border=True)
-    st.caption("两个任务共用同一份按破圈标签分层的 80/20 切分；阈值只在训练侧选择。")
+    st.caption("共用 80/20 分层切分；阈值仅在训练集上选择。")
     ui.section("01 · 回归 / REVIEWS")
     regression(reg)
     ui.section("02 · 分类 / BREAKOUT")

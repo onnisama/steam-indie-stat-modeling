@@ -137,25 +137,22 @@ def show_effects(folder):
     logit_model, _ = load_model(folder, "logit")
     if not np.allclose(np.exp(logit_model.params.loc[odds.index]), odds.odds_ratio):
         raise ValueError("Logit 系数与模型不一致")
-    st.caption("比较固定其余变量；题材与功能以「未列出」为参照。"
-               "结果描述商店快照中的条件关联，不控制营销投入与制作质量。")
+    st.caption("固定其余变量；题材与功能以「未列出」为参照。")
     logit, reviews, prices = st.tabs(["破圈优势 · Logit", "评论量变化 · OLS", "定价效应 · 每加 1 美元"])
     with logit:
         cn = odds.loc["Has_Chinese"]
         st.write(f"语言总数相同时，列有中文（简体或繁体）的游戏，破圈优势为未列中文的 **{cn.odds_ratio:.2f} 倍**"
                  f"（95% CI {cn.or_ci_low:.2f}–{cn.or_ci_high:.2f}）。")
-        st.caption("OR = p / (1 − p)。虚线为 OR = 1，空心点表示 95% 区间包含 1；抢先体验的区间跨过 1。")
+        st.caption("虚线为 OR = 1；空心点表示 95% 区间包含 1。")
         chart(forest(odds.drop("const")[["odds_ratio", "or_ci_low", "or_ci_high"]], odds=True))
         p = st.slider("假设未列中文时的破圈概率（%）", 1, 99, 10) / 100
         q = probability_after(p, cn.odds_ratio)
-        st.write(f"按中文支持的 OR 换算，破圈概率从 {p:.0%} 变为 **{q:.2%}**，差 {100*(q-p):+.2f} 个百分点。"
-                 "起点概率可自行调整。")
+        st.write(f"按 OR 换算：{p:.0%} → **{q:.2%}**，差 {100*(q-p):+.2f} 个百分点。")
     with reviews:
         pct = review_effects(ols, model, 9.99)
-        st.write(f"在 **9.99 美元** 时，多人或合作游戏相对无多人模式的典型评论量变化为 "
-                 f"**{pct.at['Has_Multiplayer','estimate']:+.2f}%**，已计入价格与多人模式的交互项。")
-        st.caption("变化率 = exp(对数预测差) − 1。空心点表示 HC3 区间包含 0；"
-                   "抢先体验与策略题材的方向不确定。")
+        st.write(f"在 **9.99 美元** 时，多人或合作相对无多人模式："
+                 f"**{pct.at['Has_Multiplayer','estimate']:+.2f}%**（已计入交互项）。")
+        st.caption("变化率 = exp(对数预测差) − 1；空心点：HC3 区间含 0。")
         chart(forest(pct, odds=False))
     with prices:
         grid = sorted(examples.from_usd.unique().tolist())
@@ -167,10 +164,8 @@ def show_effects(folder):
             col.metric(f"{label} · {start:.2f} → {start+1:.2f} 美元", f"{mid:+.2f}%", border=True)
             col.caption(f"95% 置信区间  {lo:+.2f}% 至 {hi:+.2f}%")
         chart(price_curve(model, start))
-        st.caption("橙线为起始价，阴影为逐点 HC3 95% 置信区间。高价区样本稀疏，曲线过零处不等于最优定价。")
-        st.write("固定多人状态，从价格 P 加价 1 美元时，价格平方项增加 2P + 1，"
-                 "价格与多人交互项增加 0 或 1。两项和价格主效应共同决定变化率。")
-    with st.expander("查看原始系数、显著性与价格情景"):
+        st.caption("橙线为起始价；阴影为逐点 HC3 95% CI。")
+    with st.expander("原始系数与价格情景"):
         for name, table in [("Logit", odds), ("扩展 OLS · HC3", ols), ("训练侧价格情景", examples)]:
             st.write(name)
             st.dataframe(table)

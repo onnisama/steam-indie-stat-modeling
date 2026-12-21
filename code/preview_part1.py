@@ -56,7 +56,7 @@ def show_explore(df, prep):
     middle.metric("评论数中位数", f"{df['Total_Reviews'].median():,.0f} 条", border=True)
     right.metric("破圈率", f"{df[cfg.TARGET_CLF].mean():.2%}", border=True)
     label = prep["label"]
-    ui.section("01 · 开场 / 好评 × 评论")
+    ui.section("01 · 四象限")
     fig, conclusion = eda.plot_review_quadrants(
         df, label["review_threshold"], label["positive_ratio_threshold"])
     chart((fig, conclusion))
@@ -65,8 +65,7 @@ def show_explore(df, prep):
                        file_name="steam-quadrants.html", mime="text/html", on_click="ignore")
     st.divider()
     st.caption(f"破圈：累计评论 ≥ {label['review_threshold']} 条且好评率 ≥ "
-               f"{label['positive_ratio_threshold']:.0%}。价格、语言、功能与标签取自商店快照；"
-               f"发行年限 = {prep['reference_year']} − 发行年份。")
+               f"{label['positive_ratio_threshold']:.0%}。发行年限 = {prep['reference_year']} − 发行年份。")
     ui.section("02 · 价格与热度")
     chart(eda.plot_price_vs_reviews(df))
     ui.section("03 · 中文支持")
@@ -89,17 +88,17 @@ def show_quality(df, prep, vif, metrics):
     status = "已修复 DiscountDLC count" if h["header_repaired"] else "原始表头已对齐"
     ui.section("02 · 表头与价格核验")
     st.subheader("原始字段核验")
-    st.write(f"{status}。逐条检查 {h['checked_columns']} 列，以下为原文件前五条记录。")
+    st.write(f"{status}；已核验 {h['checked_columns']} 列。前五条记录如下。")
     st.dataframe(pd.DataFrame(h["preview"]), hide_index=True)
-    st.write(f"价格上限筛去 {price['removed']:,} 款，最高价由 "
-             f"{price['before']['maximum']:,.2f} 降至 {price['after']['maximum']:,.2f} 美元。"
-             f"建模表缺失单元格共 {sum(prep['output']['missing'].values())} 个。")
+    st.write(f"价格上限剔除 {price['removed']:,} 款；最高价 "
+             f"{price['before']['maximum']:,.2f} → {price['after']['maximum']:,.2f} 美元；"
+             f"缺失单元格 {sum(prep['output']['missing'].values())} 个。")
     ui.section("03 · 对数变换")
     chart(eda.plot_log_transform_comparison(df))
     ui.section("04 · 共线性")
     st.subheader("基础特征共线性")
     top = vif.loc[vif.VIF.idxmax()]
-    st.write(f"最高 VIF 为 {top['VIF']:.3f}（{top['feature']}）。此表只覆盖基础设计矩阵。")
+    st.write(f"最高 VIF {top['VIF']:.3f}（{top['feature']}）；仅基础设计矩阵。")
     st.dataframe(vif, hide_index=True)
     with st.expander("复核统计结果"):
         st.json(metrics, expanded=False)

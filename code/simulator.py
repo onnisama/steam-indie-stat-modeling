@@ -33,7 +33,7 @@ def inputs():
                        cfg.REFERENCE_YEAR - cfg.RELEASE_YEARS[0], 3)
     chinese = left.selectbox("中文支持", list(CHINESE))
     count = right.number_input("商店列出的语言总数（含中文）", 0, MAX_LANGUAGES, 5)
-    st.caption("简繁各计一种，任一出现即视为列有中文；语言总数 0 表示商店未列语言。")
+    st.caption("简繁各计一种；任一出现即列有中文。语言数 0 = 未列语言。")
     genres = st.multiselect("题材（可多选，留空表示六类均未列出）", cfg.GENRE_COLS,
                             default=["Genre_Action"], format_func=LABELS.get)
     base = dict(Price=round(price, 2), Game_Age=age, Has_Chinese=int(CHINESE[chinese] > 0),
@@ -77,12 +77,10 @@ def outcomes(current, threshold):
     level, style = risk(p, threshold)
     getattr(st, style)(f"**未破圈风险 · {level}**　分界：{threshold:.2%} 与 50%。")
     if reviews < cfg.MIN_REVIEWS:
-        st.warning("典型评论量低于 10 条纳入门槛，该组合处于模型外推区。")
-    st.caption("典型评论量 = exp(扩展 OLS 对数预测)。Logit 输出未做后校准；"
-               "风险分档取训练集五折折外 Youden J 阈值与 50%。")
-    st.caption("销量情景按每条评论 20–55 份换算（[GameDiscoverCo 示例]"
-               "(https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity)）。"
-               "倍率随年份与热度变化，仅作情景换算。")
+        st.warning("典型评论量低于 10 条，属外推区。")
+    st.caption(f"典型评论量 = exp(OLS 预测)；概率未后校准。风险分界：{threshold:.2%} / 50%。")
+    st.caption("销量情景 = 评论 × 20–55 份（[GameDiscoverCo 示例]"
+               "(https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity)）。")
 
 
 def curves(result, price, best, counts=None):
@@ -126,10 +124,10 @@ def curves(result, price, best, counts=None):
 def show_scan(result, base, counts):
     price = base["Price"]
     st.caption(f"观察年限 {base['Game_Age']} 年 · 每 $5 一档（左开右闭）· 每档 ≥ {MIN_SUPPORT} 款才进入候选。"
-               "橙色底纹为稀疏档；橙圈为当前价，绿菱形为候选价。支持度按全部 28,400 款样本统计。")
+               "橙底纹为稀疏档。")
     n = counts.loc[price]
     if n < MIN_SUPPORT:
-        st.warning(f"当前价 ${price:.2f} 所在档仅 {n} 款，该档已排除，曲线仅供参考。")
+        st.warning(f"当前价 ${price:.2f} 所在档仅 {n} 款，该档已排除。")
     options = candidates(result, counts)
     best = None
     if options:
@@ -144,7 +142,7 @@ def show_scan(result, base, counts):
                           else f"破圈概率 {row.probability:.2%}")
                 st.caption(f"{detail} · 同档 {counts.loc[p]:,} 款")
     else:
-        st.info("暂无推荐：所有价格档的同类样本都不足。")
+        st.info("暂无推荐：同类样本不足。")
     left, right = st.columns([2, 1])
     left.plotly_chart(ui.style_figure(curves(result, price, best, counts)), theme=None,
                       config={"displaylogo": False})
@@ -153,13 +151,11 @@ def show_scan(result, base, counts):
         "美元": counts.index.astype(str), "款数": counts.values,
         "状态": np.where(counts.values >= MIN_SUPPORT, "可选", "稀疏"),
     }), hide_index=True, height=395)
-    st.caption("固定其他输入，在 $1–50 内按 $0.01 扫描，并列取低价。"
-               f"{MIN_SUPPORT} 款为展示门槛，样本数按整档统计；候选价是支持范围内的模型最大值，不含成本与利润。")
+    st.caption("固定其他输入；$1–50 每 $0.01 扫描，并列取低价；候选价为支持档内的模型最大值。")
 
 
 def show_simulator(folder):
-    st.caption("适用：2018–2025 年发行、快照价 ≤ $60、累计评论 ≥ 10 条的付费独立游戏。"
-               "预测描述快照时点的累计表现。")
+    st.caption("2018–2025 年发行 · 快照价 ≤ $60 · 累计评论 ≥ 10 条的付费独立游戏。")
     ui.section("01 · 发行情景")
     base = inputs()
     path = cfg.ROOT / cfg.CLEAN_DATA_PATH

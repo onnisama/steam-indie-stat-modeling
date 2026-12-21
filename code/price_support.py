@@ -53,7 +53,7 @@ def add_intervals(result, scenarios, folder, logit, reg, clf):
 
 
 def show_comparison(result, counts):
-    st.caption("保持题材、语言、功能及观察年限不变，仅调整价格。两组预测均来自上方曲线。")
+    st.caption("其余输入不变，仅调整价格。")
     pair = result.loc[PAIR]
     for col, (price, row) in zip(st.columns(2), pair.iterrows()):
         with col.container(border=True):
@@ -63,9 +63,8 @@ def show_comparison(result, counts):
             st.write(f"破圈概率　**{row.probability:.2%}**")
             st.caption(f"95% CI　{row.probability_low:.2%} 至 {row.probability_high:.2%}")
             if counts.loc[price] < MIN_SUPPORT:
-                st.warning("样本稀疏，仅作展示。")
+                st.warning("样本稀疏。")
     delta = pair.iloc[1] - pair.iloc[0]
     st.info(f"14.99 相对 9.99 美元　·　典型评论量 **{delta.typical_reviews:+,.1f} 条**　·　"
             f"破圈概率 **{100 * delta.probability:+.2f} 个百分点**")
-    st.caption("逐点 95% CI：扩展 OLS 用 HC3 协方差，Logit 用参数协方差；区间不构成两方案差值区间。"
-               "快照价格关联不是提价因果效应。")
+    st.caption("逐点 95% CI，不是差值区间。")
