@@ -168,4 +168,5 @@ def show_effects(folder):
     with st.expander("原始系数与价格情景"):
         for name, table in [("Logit", odds), ("扩展 OLS · HC3", ols), ("训练侧价格情景", examples)]:
             st.write(name)
-            st.dataframe(table)
+            st.dataframe(table, column_config={"_index": st.column_config.Column(width=180)}
+                         if table.index.name == "term" else {})
