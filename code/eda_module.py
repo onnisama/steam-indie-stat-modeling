@@ -40,6 +40,7 @@ def plot_log_transform_comparison(df):
     counts, _ = np.histogram(raw, bins=np.append(edges, np.inf))
     labels = [f"{lo}–{hi-1}" for lo, hi in zip(edges[:-1], edges[1:])] + [f"≥{edges[-1]}"]
     fig = make_subplots(rows=1, cols=2, subplot_titles=("累计评论数（末柱合并长尾）", "自然对数"))
+    fig.update_annotations(font_size=13)
     fig.add_trace(go.Bar(x=labels, y=counts, marker_color=BLUE,
                          hovertemplate="评论数 %{x}<br>游戏 %{y:,} 款<extra></extra>"), 1, 1)
     hist, bounds = np.histogram(logged, bins=32)
@@ -47,7 +48,8 @@ def plot_log_transform_comparison(df):
                          width=np.diff(bounds) * .93, marker_color=TEAL,
                          customdata=list(zip(bounds[:-1], bounds[1:])),
                          hovertemplate="对数区间 %{customdata[0]:.2f}–%{customdata[1]:.2f}<br>游戏 %{y:,} 款<extra></extra>"), 1, 2)
-    fig.update_xaxes(tickmode="array", tickvals=labels[::5], row=1, col=1)
+    fig.update_xaxes(tickmode="array", tickvals=labels[::5], tickangle=-90,
+                     ticklabelstandoff=10, row=1, col=1)
     fig.update_yaxes(title_text="游戏数（款）", row=1, col=1)
     fig.update_layout(showlegend=False)
     metrics = dict(n=len(df), raw_skew=a, log_skew=b, overflow_start=int(edges[-1]),
@@ -158,6 +160,7 @@ def plot_genre_landscape(df):
     x = [r["genre"] for r in rows]
     fig = make_subplots(rows=1, cols=3, shared_yaxes=True,
                         subplot_titles=("游戏数（款）", "平均对数评论数", "破圈率及 95% 区间"))
+    fig.update_annotations(font_size=13)
     for i, (key, fmt, title, color) in enumerate([
         ("n", ",d", "游戏数", BLUE), ("mean", ".3f", "平均热度", TEAL),
         ("rate", ".2%", "破圈率", ORANGE)
@@ -188,8 +191,9 @@ def plot_feature_heatmap(df, cols):
     labels = [LABELS.get(c, c) for c in columns]
     fig = go.Figure(go.Heatmap(z=corr.to_numpy(), x=labels, y=labels, zmin=-1, zmax=1,
                                colorscale=[[0, BLUE], [.5, "#faf9f5"], [1, "#ae4a37"]],
-                               colorbar=dict(title="Pearson r"),
+                               colorbar=dict(title=dict(text="Pearson r", side="right"), thickness=14),
                                hovertemplate="%{y} × %{x}<br>r = %{z:.3f}<extra></extra>"))
+    fig.update_xaxes(tickangle=-90)
     fig.update_yaxes(autorange="reversed")
     strongest = {}
     for target in (TARGET_REG, TARGET_CLF):

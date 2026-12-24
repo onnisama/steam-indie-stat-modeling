@@ -39,7 +39,9 @@ def regression(metrics):
          "训练 CV RMSE": m.get("cv_rmse_train"), "训练 AIC": m.get("aic_train"),
          "训练 BIC": m.get("bic_train")} for name, m in metrics.items()
     ])
-    st.dataframe(table, hide_index=True, width="stretch", placeholder="—")
+    st.dataframe(table, hide_index=True, width="stretch", placeholder="—",
+                 column_config={"模型": st.column_config.TextColumn(width=115, pinned=True),
+                                "训练 CV RMSE": st.column_config.NumberColumn(width=145)})
     best = table.loc[table["测试 RMSE"].idxmin()]
     st.write(f"**{best['模型']}** 的测试 RMSE 最低（{best['测试 RMSE']:.3f}）。"
              "误差单位为 ln(评论数)；「—」为未报告。")
@@ -63,7 +65,9 @@ def classification(metrics, test_n):
         {"模型": MODELS[name], "测试 ROC-AUC": m["roc_auc"], "测试 AP": m["average_precision"],
          "测试 Brier": m["brier"], "训练 AIC": m.get("aic_train"), "训练 BIC": m.get("bic_train")}
         for name, m in metrics["models"].items()
-    ]), hide_index=True, width="stretch", placeholder="—")
+    ]), hide_index=True, width="stretch", placeholder="—",
+        column_config={"模型": st.column_config.TextColumn(width=165, pinned=True),
+                       "测试 ROC-AUC": st.column_config.NumberColumn(width=145)})
     st.caption("ROC-AUC、AP 越高越好，Brier 越低越好；加权模型为未校准分数。")
     roc = pd.read_csv(ART / "classification_roc.csv")
     roc["模型"] = roc.model.map(MODELS)

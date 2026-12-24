@@ -64,6 +64,7 @@ _THEME = r"""
 [data-testid="stAppViewContainer"] { background: transparent; }
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stMainBlockContainer"] {
+  container-type: inline-size;
   max-width: 1200px;
   padding: 2.1rem 2.7rem 4rem;
 }
@@ -142,8 +143,27 @@ _THEME = r"""
 }
 [data-testid="stMetricLabel"] p { font-family:var(--sg-mono); font-size:.68rem; letter-spacing:.12em; color:var(--sg-teal); }
 [data-testid="stMetricValue"] { font-family:var(--sg-serif); font-weight:600; color:var(--sg-ink); }
-[data-testid="stMetricValue"] p { font-size:clamp(1.55rem, 2.4vw, 2.35rem); line-height:1.2; font-variant-numeric:tabular-nums; }
+[data-testid="stMetricValue"] p { font-size:clamp(1.25rem, 3cqi, 2.35rem); line-height:1.3; font-variant-numeric:tabular-nums; }
+[data-testid="stMetric"] [data-testid="stMarkdownContainer"],
+[data-testid="stMetric"] p { white-space:normal; overflow-wrap:anywhere; }
+@container (max-width: 810px) {
+  [data-testid="stMetric"] { padding:.8rem; }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stPlotlyChart"]) > [data-testid="stColumn"] {
+    flex:1 1 100%;
+  }
+  [data-testid="stColumn"]:has([data-testid="stMetric"]) { min-width:min(100%, 145px); }
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"])
+    > [data-testid="stColumn"] { flex:1 1 calc(50% - 1rem); }
+  [data-testid="stColumn"]:has([role="switch"]) { min-width:min(100%, 125px); }
+}
 
+/* 小窗口仅在图内滚动，保留多子图、图例及置信区间列的阅读宽度。 */
+[data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] [data-testid="stPlotlyChart"]) {
+  overflow-x:auto;
+}
+[data-testid="stFullScreenFrame"]:has([data-testid="stPlotlyChart"]) {
+  min-width: 540px;
+}
 [data-testid="stPlotlyChart"] {
   background:rgba(252,249,241,.55); border:1px solid var(--sg-line);
   border-radius:4px 20px 4px 4px; padding:.4rem .35rem 0;
@@ -267,4 +287,7 @@ def sidebar_stats():
 
 def style_figure(fig):
     fig.update_layout(template=_PLOT_TEMPLATE)
+    # 让 Plotly 根据实际刻度宽度为轴标题留出空间，覆盖共享轴和子图。
+    fig.update_xaxes(automargin=True, title_standoff=14)
+    fig.update_yaxes(automargin=True, title_standoff=16)
     return fig
