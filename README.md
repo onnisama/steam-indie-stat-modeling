@@ -20,7 +20,7 @@
 
 ## 交付物
 
-- **项目报告**：[PDF](deliverables/report/Steam独立游戏定价与发行决策_项目报告.pdf)（27 页） · [Word](deliverables/report/Steam独立游戏定价与发行决策_项目报告.docx)
+- **项目报告**：[PDF](deliverables/report/Steam独立游戏定价与发行决策_项目报告.pdf)（17 页） · [Word](deliverables/report/Steam独立游戏定价与发行决策_项目报告.docx) · [补充分析复算脚本](code/report_checks.py)
 - **答辩材料**：[答辩 PPT](deliverables/slides/Steam独立游戏定价与发行决策_答辩.pptx)（17 页，含讲稿备注） · [PPT 的 PDF 备份](deliverables/slides/Steam独立游戏定价与发行决策_答辩.pdf)
 - **Video Abstract**：[视频](deliverables/video/Steam独立游戏定价与发行决策_VideoAbstract.mp4)（4 分 48 秒，1080p，中文字幕） · [SRT 字幕](deliverables/video/Steam独立游戏定价与发行决策_VideoAbstract.srt) · [旁白稿](deliverables/video/VideoAbstract_旁白稿.md)
 - **系统截图**：[数据探索](deliverables/screenshots/01_explore.png) · [质量校验](deliverables/screenshots/02_quality.png) · [模型评估](deliverables/screenshots/03_evaluation.png) · [参数与定价效应](deliverables/screenshots/04_effects.png) · [发行模拟器](deliverables/screenshots/05_simulator.png)
@@ -102,10 +102,13 @@ py -3.13 -m venv .venv
 # 全量测试
 .\.venv\Scripts\python -m unittest discover -s tests -v
 
-# 重新生成报告图、报告、幻灯片、视频与 Canvas ZIP
+# 复算报告中的跨年检验、报价差值区间与历史样本覆盖，仅需清洗表
+.\.venv\Scripts\python code/report_checks.py
+
+# 旧版 tools/build_report.py 会覆盖同名 Word 报告，请保留当前定稿
+# 生成图表、截图、幻灯片、视频与 Canvas ZIP
 .\.venv\Scripts\python tools/make_figures.py
 .\.venv\Scripts\python tools/capture_screenshots.py
-python tools/build_report.py
 python tools/build_slides.py
 .\.venv\Scripts\python tools/build_video.py
 python tools/package_submission.py
